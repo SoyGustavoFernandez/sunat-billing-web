@@ -1,0 +1,133 @@
+<header class="page-header">
+  <h1 class="page-header__title" id="voids-title">Bajas y resúmenes</h1>
+  <button type="button" class="btn" [disabled]="batches.loading()" (click)="reload()">
+    Actualizar
+  </button>
+</header>
+
+<div class="filters" role="search">
+  <app-tenant-select [value]="query().tenantId ?? ''" (valueChange)="filter('tenantId', $event)" />
+  <div class="field">
+    <label class="field__label" for="voidKind">Tipo</label>
+    <select class="select" id="voidKind" (change)="filter('kind', selected($event))">
+      <option value="" [selected]="!query().kind">Todos</option>
+      @for (kind of kinds; track kind) {
+        <option [value]="kind" [selected]="query().kind === kind">
+          {{ kind }} · {{ kindLabels[kind] }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="voidStatus">Estado</label>
+    <select class="select" id="voidStatus" (change)="filter('status', selected($event))">
+      <option value="" [selected]="!query().status">Todos</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="query().status === status">
+          {{ statusLabels[status] }}
+        </option>
+      }
+    </select>
+  </div>
+</div>
+
+<app-load-state
+  [loading]="batches.loading()"
+  [error]="batches.error()"
+  [empty]="batches.value()?.items?.length === 0"
+  emptyText="No hay lotes con esos filtros."
+  (retry)="reload()"
+/>
+
+@if (batches.value(); as list) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-labelledby="voids-title"
+    [attr.aria-busy]="batches.loading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Identificador</th>
+          <th scope="col">Empresa</th>
+          <th scope="col">Emisión</th>
+          <th scope="col">Referencia</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Ticket</th>
+          <th scope="col">Respuesta SUNAT</th>
+          <th scope="col">Actualizado (Lima)</th>
+          <th scope="col">Documentos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (batch of list.items; track batch.id) {
+          <tr>
+            <td class="nowrap">
+              <strong>{{ batch.identifier }}</strong>
+              <span class="text-muted">{{ kindLabels[batch.kind] }}</span>
+            </td>
+            <td>
+              <a [routerLink]="['/tenants', batch.tenantId]">{{ batch.tenantLegalName }}</a>
+            </td>
+            <td class="nowrap">{{ batch.issueDate | calendarDate }}</td>
+            <td class="nowrap">{{ batch.referenceDate | calendarDate }}</td>
+            <td>
+              <app-void-status [status]="batch.status" />
+              @if (batch.errorCategory) {
+                <span class="badge badge--danger">{{ categoryLabels[batch.errorCategory] }}</span>
+              }
+            </td>
+            <td class="mono">{{ batch.ticket ?? '—' }}</td>
+            <td class="wrap-anywhere">
+              @if (batch.sunatCode) {
+                <span class="mono">{{ batch.sunatCode }}</span> {{ batch.sunatDescription }}
+              } @else {
+                —
+              }
+              @for (note of batch.sunatNotes; track $index) {
+                <div>{{ note }}</div>
+              }
+            </td>
+            <td class="nowrap">{{ batch.updatedAt | limaDateTime }}</td>
+            <td class="nowrap">
+              <button
+                type="button"
+                class="btn btn--sm"
+                [attr.aria-expanded]="expanded().has(batch.id)"
+                [attr.aria-label]="'Documentos del lote ' + batch.identifier"
+                (click)="toggle(batch.id)"
+              >
+                {{ expanded().has(batch.id) ? 'Ocultar' : 'Ver' }} ({{ batch.items.length }})
+              </button>
+            </td>
+          </tr>
+          @if (expanded().has(batch.id)) {
+            <tr>
+              <td colspan="9">
+                <ul>
+                  @for (item of batch.items; track item.lineNumber) {
+                    <li>
+                      {{ typeLabels[item.documentType] }}
+                      <a [routerLink]="['/documents', item.documentId]">{{ item.fullNumber }}</a>
+                      <app-document-status [status]="item.documentStatus" />
+                      <span class="wrap-anywhere">Motivo: {{ item.reason }}</span>
+                    </li>
+                  }
+                </ul>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="list.page"
+    [pageSize]="list.pageSize"
+    [total]="list.total"
+    (pageChange)="goTo($event)"
+    (pageSizeChange)="resize($event)"
+  />
+}
