@@ -1,0 +1,162 @@
+<header class="page-header">
+  <h1 class="page-header__title">{{ tenant.value()?.legalName ?? 'Empresa' }}</h1>
+  <a routerLink="/tenants">Volver a Empresas</a>
+</header>
+
+@if (!validId()) {
+  <p class="alert alert--critical" role="alert">El identificador de la empresa no es válido.</p>
+}
+
+@if (rotated(); as key) {
+  <div class="stack">
+    <app-one-time-secret
+      heading="API Key nueva"
+      label="API Key"
+      [value]="key.apiKey"
+      [warning]="'La anterior vence el ' + (key.previousKeyExpiresAt | limaDateTime) + ' (Lima).'"
+      (copied)="markCopied()"
+      (done)="hideKey()"
+    />
+    <p></p>
+  </div>
+}
+
+<app-load-state
+  [loading]="tenant.loading() && !tenant.value()"
+  [error]="tenant.error()"
+  (retry)="reload()"
+/>
+
+@if (tenant.value(); as current) {
+  <div class="stack" [attr.aria-busy]="tenant.loading()">
+    <div class="cluster">
+      <span class="badge" [class.badge--success]="current.isActive">
+        {{ current.isActive ? 'Activa' : 'Inactiva' }}
+      </span>
+      <a routerLink="/documents" [queryParams]="{ tenantId: current.tenantId }">
+        Ver comprobantes
+      </a>
+      <a routerLink="/webhooks" [queryParams]="{ tenantId: current.tenantId }">Ver webhooks</a>
+      <a routerLink="/voids" [queryParams]="{ tenantId: current.tenantId }">Ver bajas</a>
+    </div>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="company-title">
+        <h2 class="card__title" id="company-title">Datos</h2>
+        <dl class="facts">
+          <dt>RUC</dt>
+          <dd class="mono">{{ current.ruc }}</dd>
+          <dt>Razón social</dt>
+          <dd>{{ current.legalName }}</dd>
+          <dt>Nombre comercial</dt>
+          <dd>{{ current.tradeName ?? '—' }}</dd>
+          <dt>Dirección fiscal</dt>
+          <dd>
+            {{ current.address.addressLine }}
+            @if (current.address.urbanization) {
+              , {{ current.address.urbanization }}
+            }
+            , {{ current.address.district }}, {{ current.address.province }},
+            {{ current.address.department }}
+          </dd>
+          <dt>Ubigeo</dt>
+          <dd class="mono">{{ current.address.ubigeo }}</dd>
+          <dt>Establecimiento</dt>
+          <dd class="mono">{{ current.address.establishmentCode }}</dd>
+          <dt>Registrada</dt>
+          <dd>{{ current.createdAt | limaDateTime }}</dd>
+          <dt>Actualizada</dt>
+          <dd>{{ current.updatedAt | limaDateTime }}</dd>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="counters-title">
+        <h2 class="card__title" id="counters-title">Actividad</h2>
+        <dl class="facts">
+          <dt>Comprobantes</dt>
+          <dd>{{ current.counters.documents }}</dd>
+          <dt>Aceptados</dt>
+          <dd>{{ current.counters.byStatus.accepted }}</dd>
+          <dt>En cola</dt>
+          <dd>{{ current.counters.byStatus.queued }}</dd>
+          <dt>En error</dt>
+          <dd>{{ current.counters.byStatus.error }}</dd>
+          <dt>Rechazados</dt>
+          <dd>{{ current.counters.byStatus.rejected }}</dd>
+          <dt>Lotes de baja</dt>
+          <dd>{{ current.counters.voidBatches }}</dd>
+          <dt>Webhooks activos</dt>
+          <dd>{{ current.counters.activeWebhooks }}</dd>
+          <dt>Entregas fallidas</dt>
+          <dd>{{ current.counters.failedWebhookDeliveries }}</dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="keys-title">
+      <h2 class="card__title" id="keys-title">API Keys</h2>
+      <p class="text-muted">Solo se muestra el prefijo público: las claves no se pueden leer.</p>
+      @if (current.apiKeysTotal > current.apiKeys.length) {
+        <p class="alert alert--warning">
+          Lista recortada: se muestran las {{ current.apiKeys.length }} más nuevas de
+          {{ current.apiKeysTotal }}.
+        </p>
+      }
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="keys-title">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Prefijo</th>
+              <th scope="col">Creada (Lima)</th>
+              <th scope="col">Vence</th>
+              <th scope="col">Revocada</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (key of current.apiKeys; track key.id) {
+              <tr>
+                <td class="mono">{{ key.prefix }}</td>
+                <td class="nowrap">{{ key.createdAt | limaDateTime }}</td>
+                <td class="nowrap">{{ key.expiresAt | limaDateTime }}</td>
+                <td class="nowrap">{{ key.revokedAt | limaDateTime }}</td>
+                <td>
+                  <span class="badge" [class.badge--success]="key.isUsable">
+                    {{ key.isUsable ? 'Utilizable' : 'No utilizable' }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="table__empty">Sin claves.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p></p>
+      <button type="button" class="btn btn--danger" [disabled]="rotating()" (click)="rotate()">
+        {{ rotating() ? 'Rotando…' : 'Rotar API Key' }}
+      </button>
+    </section>
+
+    <div class="columns">
+      <app-certificate-section
+        [tenantId]="current.tenantId"
+        [certificate]="current.certificate"
+        (changed)="reload()"
+      />
+      <app-credentials-section
+        [tenantId]="current.tenantId"
+        [sol]="current.sol"
+        (changed)="reload()"
+      />
+    </div>
+
+    <app-consultation-url-section
+      [tenantId]="current.tenantId"
+      [consultationUrl]="current.consultationUrl"
+      (changed)="reload()"
+    />
+  </div>
+}

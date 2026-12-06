@@ -1,0 +1,82 @@
+<header class="page-header">
+  <h1 class="page-header__title" id="tenants-title">Empresas</h1>
+  <a class="btn btn--primary" routerLink="/tenants/new">Registrar empresa</a>
+</header>
+
+<form class="filters" role="search" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field">
+    <label class="field__label" for="tenantSearch">RUC o nombre</label>
+    <input
+      class="input"
+      id="tenantSearch"
+      type="search"
+      maxlength="100"
+      autocomplete="off"
+      formControlName="search"
+    />
+  </div>
+  <div class="filters__actions">
+    <button type="submit" class="btn btn--primary">Buscar</button>
+    <button type="button" class="btn" (click)="clear()">Limpiar</button>
+  </div>
+</form>
+
+<app-load-state
+  [loading]="tenants.loading()"
+  [error]="tenants.error()"
+  [empty]="tenants.value()?.items?.length === 0"
+  emptyText="No encontré empresas con ese criterio."
+  (retry)="reload()"
+/>
+
+@if (tenants.value(); as list) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-labelledby="tenants-title"
+    [attr.aria-busy]="tenants.loading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">RUC</th>
+          <th scope="col">Razón social</th>
+          <th scope="col">Nombre comercial</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Certificado</th>
+          <th scope="col">Vence (Lima)</th>
+          <th scope="col" class="num">Documentos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tenant of list.items; track tenant.tenantId) {
+          <tr>
+            <td class="mono">{{ tenant.ruc }}</td>
+            <td>
+              <a [routerLink]="['/tenants', tenant.tenantId]">{{ tenant.legalName }}</a>
+            </td>
+            <td>{{ tenant.tradeName ?? '—' }}</td>
+            <td>
+              <span class="badge" [class.badge--success]="tenant.isActive">
+                {{ tenant.isActive ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            <td>
+              <app-certificate-badge [facts]="{ daysRemaining: tenant.certificateDaysRemaining }" />
+            </td>
+            <td class="nowrap">{{ tenant.certificateNotAfter | limaDateTime }}</td>
+            <td class="num">{{ tenant.documentCount }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="list.page"
+    [pageSize]="list.pageSize"
+    [total]="list.total"
+    (pageChange)="goTo($event)"
+    (pageSizeChange)="resize($event)"
+  />
+}

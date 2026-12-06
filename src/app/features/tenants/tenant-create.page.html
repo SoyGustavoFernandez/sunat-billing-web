@@ -1,0 +1,273 @@
+<header class="page-header">
+  <h1 class="page-header__title">Registrar empresa</h1>
+  <a routerLink="/tenants">Volver a Empresas</a>
+</header>
+
+@if (issued(); as tenant) {
+  <div class="stack">
+    <p class="alert alert--success" role="status">
+      Registré la empresa {{ tenant.ruc }}. Certificado: {{ tenant.certificate.subject }}.
+    </p>
+    @if (apiKey()) {
+      <app-one-time-secret
+        heading="API Key de la empresa"
+        label="API Key"
+        [value]="apiKey()"
+        warning="La empresa la necesita para emitir comprobantes."
+        (copied)="markCopied()"
+        (done)="hideKey()"
+      />
+    }
+    <p><a [routerLink]="['/tenants', tenant.tenantId]">Ir a la empresa</a></p>
+  </div>
+} @else {
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate autocomplete="off">
+    <fieldset class="fieldset">
+      <legend>Datos de la empresa</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field__label" for="ruc">RUC</label>
+          <input
+            class="input mono"
+            id="ruc"
+            formControlName="ruc"
+            inputmode="numeric"
+            maxlength="11"
+            required
+            [attr.aria-invalid]="!!error('ruc')"
+            aria-describedby="ruc-error"
+          />
+          <span class="field__error" id="ruc-error">{{ error('ruc') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="legalName">Razón social</label>
+          <input
+            class="input"
+            id="legalName"
+            formControlName="legalName"
+            maxlength="200"
+            required
+            [attr.aria-invalid]="!!error('legalName')"
+            aria-describedby="legalName-error"
+          />
+          <span class="field__error" id="legalName-error">{{ error('legalName') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="tradeName">Nombre comercial (opcional)</label>
+          <input
+            class="input"
+            id="tradeName"
+            formControlName="tradeName"
+            maxlength="200"
+            [attr.aria-invalid]="!!error('tradeName')"
+            aria-describedby="tradeName-error"
+          />
+          <span class="field__error" id="tradeName-error">{{ error('tradeName') }}</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset" formGroupName="address">
+      <legend>Dirección fiscal</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field__label" for="ubigeo">Ubigeo</label>
+          <input
+            class="input mono"
+            id="ubigeo"
+            formControlName="ubigeo"
+            inputmode="numeric"
+            maxlength="6"
+            required
+            [attr.aria-invalid]="!!error('address.ubigeo')"
+            aria-describedby="ubigeo-error"
+          />
+          <span class="field__error" id="ubigeo-error">{{ error('address.ubigeo') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="department">Departamento</label>
+          <input
+            class="input"
+            id="department"
+            formControlName="department"
+            maxlength="30"
+            required
+            [attr.aria-invalid]="!!error('address.department')"
+            aria-describedby="department-error"
+          />
+          <span class="field__error" id="department-error">{{ error('address.department') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="province">Provincia</label>
+          <input
+            class="input"
+            id="province"
+            formControlName="province"
+            maxlength="30"
+            required
+            [attr.aria-invalid]="!!error('address.province')"
+            aria-describedby="province-error"
+          />
+          <span class="field__error" id="province-error">{{ error('address.province') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="district">Distrito</label>
+          <input
+            class="input"
+            id="district"
+            formControlName="district"
+            maxlength="30"
+            required
+            [attr.aria-invalid]="!!error('address.district')"
+            aria-describedby="district-error"
+          />
+          <span class="field__error" id="district-error">{{ error('address.district') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="urbanization">Urbanización (opcional)</label>
+          <input
+            class="input"
+            id="urbanization"
+            formControlName="urbanization"
+            maxlength="25"
+            [attr.aria-invalid]="!!error('address.urbanization')"
+            aria-describedby="urbanization-error"
+          />
+          <span class="field__error" id="urbanization-error">
+            {{ error('address.urbanization') }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="addressLine">Dirección</label>
+          <input
+            class="input"
+            id="addressLine"
+            formControlName="addressLine"
+            maxlength="200"
+            required
+            [attr.aria-invalid]="!!error('address.addressLine')"
+            aria-describedby="addressLine-error"
+          />
+          <span class="field__error" id="addressLine-error">
+            {{ error('address.addressLine') }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="establishmentCode">Código de establecimiento</label>
+          <input
+            class="input mono"
+            id="establishmentCode"
+            formControlName="establishmentCode"
+            inputmode="numeric"
+            maxlength="4"
+            [attr.aria-invalid]="!!error('address.establishmentCode')"
+            aria-describedby="establishmentCode-error"
+          />
+          <span class="field__error" id="establishmentCode-error">
+            {{ error('address.establishmentCode') }}
+          </span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset" formGroupName="sol">
+      <legend>Credenciales SOL</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field__label" for="solUser">Usuario SOL</label>
+          <input
+            class="input"
+            id="solUser"
+            formControlName="user"
+            maxlength="20"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            [attr.aria-invalid]="!!error('sol.user')"
+            aria-describedby="solUser-error"
+          />
+          <span class="field__error" id="solUser-error">{{ error('sol.user') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="solPassword">Clave SOL</label>
+          <input
+            class="input"
+            id="solPassword"
+            type="password"
+            formControlName="password"
+            maxlength="100"
+            required
+            autocomplete="new-password"
+            [attr.aria-invalid]="!!error('sol.password')"
+            aria-describedby="solPassword-error"
+          />
+          <span class="field__error" id="solPassword-error">{{ error('sol.password') }}</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset" formGroupName="certificate">
+      <legend>Certificado digital</legend>
+      <div class="field-grid">
+        <app-pfx-input
+          [error]="error('certificate.pfxBase64')"
+          (content)="setCertificate($event)"
+        />
+        <div class="field">
+          <label class="field__label" for="certificatePassword">Clave del certificado</label>
+          <input
+            class="input"
+            id="certificatePassword"
+            type="password"
+            formControlName="password"
+            maxlength="100"
+            autocomplete="new-password"
+            [attr.aria-invalid]="!!error('certificate.password')"
+            aria-describedby="certificatePassword-error"
+          />
+          <span class="field__error" id="certificatePassword-error">
+            {{ error('certificate.password') }}
+          </span>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="field__label" for="consultationUrl">URL de consulta (opcional)</label>
+      <input
+        class="input"
+        id="consultationUrl"
+        type="url"
+        formControlName="consultationUrl"
+        maxlength="200"
+        [attr.aria-invalid]="!!error('consultationUrl')"
+        aria-describedby="consultationUrl-hint consultationUrl-error"
+      />
+      <span class="field__hint" id="consultationUrl-hint">
+        Página que se imprime en el PDF. https (http solo si la API está en desarrollo).
+      </span>
+      <span class="field__error" id="consultationUrl-error">{{ error('consultationUrl') }}</span>
+    </div>
+
+    <div aria-live="assertive">
+      @if (errorMessage()) {
+        <div class="alert alert--critical">
+          {{ errorMessage() }}
+          @for (message of extraErrors(); track message) {
+            <span class="state__detail">{{ message }}</span>
+          }
+        </div>
+      }
+    </div>
+    @if (wait.remaining() > 0) {
+      <p class="text-muted">Podrás volver a intentarlo en {{ wait.remaining() }} s.</p>
+    }
+
+    <div class="cluster">
+      <button type="submit" class="btn btn--primary" [disabled]="busy() || wait.remaining() > 0">
+        {{ busy() ? 'Registrando…' : 'Registrar empresa' }}
+      </button>
+      <a routerLink="/tenants">Cancelar</a>
+    </div>
+  </form>
+}

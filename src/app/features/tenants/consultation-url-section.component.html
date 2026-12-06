@@ -1,0 +1,36 @@
+<section class="card" aria-labelledby="consultation-title">
+  <h2 class="card__title" id="consultation-title">URL de consulta</h2>
+  <p class="wrap-anywhere">
+    {{ consultationUrl() ?? 'Sin URL propia: el PDF usa la configurada en la API.' }}
+  </p>
+  <form class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label class="field__label" for="editConsultationUrl">Nueva URL de consulta</label>
+      <input
+        class="input"
+        id="editConsultationUrl"
+        type="url"
+        formControlName="consultationUrl"
+        maxlength="200"
+        [attr.aria-invalid]="!!error('consultationUrl')"
+        aria-describedby="editConsultationUrl-error"
+      />
+      <span class="field__error" id="editConsultationUrl-error">
+        {{ error('consultationUrl') }}
+      </span>
+    </div>
+    <div aria-live="assertive">
+      @if (errorMessage()) {
+        <p class="alert alert--critical">{{ errorMessage() }}</p>
+      }
+    </div>
+    <div class="cluster">
+      <button type="submit" class="btn btn--primary" [disabled]="busy()">Guardar URL</button>
+      @if (consultationUrl()) {
+        <button type="button" class="btn btn--danger" [disabled]="busy()" (click)="remove()">
+          Eliminar URL
+        </button>
+      }
+    </div>
+  </form>
+</section>

@@ -1,0 +1,57 @@
+<section class="card" aria-labelledby="certificate-title">
+  <h2 class="card__title" id="certificate-title">Certificado digital</h2>
+  @if (certificate(); as current) {
+    <dl class="facts">
+      <dt>Estado</dt>
+      <dd>
+        <app-certificate-badge
+          [facts]="{ daysRemaining: current.daysRemaining, isValid: current.isValid }"
+        />
+      </dd>
+      <dt>Sujeto</dt>
+      <dd>{{ current.subject }}</dd>
+      <dt>Huella</dt>
+      <dd class="mono">{{ current.thumbprint }}</dd>
+      <dt>Válido desde</dt>
+      <dd>{{ current.notBefore | limaDateTime }}</dd>
+      <dt>Válido hasta</dt>
+      <dd>{{ current.notAfter | limaDateTime }}</dd>
+    </dl>
+  } @else {
+    <p><app-certificate-badge [facts]="{ daysRemaining: null }" /></p>
+  }
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate autocomplete="off">
+    <h3>Actualizar certificado</h3>
+    @for (reset of [resets()]; track reset) {
+      <app-pfx-input [error]="error('pfxBase64')" (content)="setCertificate($event)" />
+    }
+    @if (submitted() && !form.controls.pfxBase64.value) {
+      <span class="field__error">Elige el archivo del certificado.</span>
+    }
+    <div class="field">
+      <label class="field__label" for="newCertificatePassword">Clave del certificado</label>
+      <input
+        class="input"
+        id="newCertificatePassword"
+        type="password"
+        formControlName="password"
+        maxlength="100"
+        autocomplete="new-password"
+        [attr.aria-invalid]="!!error('password')"
+        aria-describedby="newCertificatePassword-error"
+      />
+      <span class="field__error" id="newCertificatePassword-error">{{ error('password') }}</span>
+    </div>
+    <div aria-live="assertive">
+      @if (errorMessage()) {
+        <p class="alert alert--critical">{{ errorMessage() }}</p>
+      }
+    </div>
+    <div>
+      <button type="submit" class="btn btn--primary" [disabled]="busy()">
+        {{ busy() ? 'Enviando…' : 'Actualizar certificado' }}
+      </button>
+    </div>
+  </form>
+</section>
