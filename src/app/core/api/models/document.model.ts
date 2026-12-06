@@ -146,6 +146,7 @@ export interface SubmissionLog {
   readonly startedAt: string;
   readonly durationMs: number;
   readonly httpStatus: number | null;
+  // Kind of SUNAT reply (Cdr, Ticket, Processing, Fault, Unreachable) or Requeued
   readonly outcome: string;
   readonly sunatCode: string | null;
   readonly message: string | null;
