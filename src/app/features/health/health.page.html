@@ -1,0 +1,57 @@
+<header class="page-header">
+  <h1 class="page-header__title">Salud del sistema</h1>
+  <button type="button" class="btn btn--primary" [disabled]="system.loading()" (click)="refresh()">
+    Comprobar de nuevo
+  </button>
+</header>
+
+<div class="columns">
+  <section class="card" aria-labelledby="health-title">
+    <h2 class="card__title" id="health-title">Estado de la API</h2>
+    <dl class="facts" aria-live="polite">
+      <dt>/health (con base de datos)</dt>
+      <dd>
+        <span class="badge" [class]="badges[ready()]">{{ labels[ready()] }}</span>
+      </dd>
+      <dt>/health/live (proceso)</dt>
+      <dd>
+        <span class="badge" [class]="badges[live()]">{{ labels[live()] }}</span>
+      </dd>
+      <dt>Comprobado (Lima)</dt>
+      <dd>{{ checkedAt() | limaDateTime }}</dd>
+      <dt>URL de la API</dt>
+      <dd class="mono">{{ apiLabel() }}</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="system-title">
+    <h2 class="card__title" id="system-title">Sistema</h2>
+    <app-load-state
+      [loading]="system.loading()"
+      [error]="system.error() ?? invalid()"
+      (retry)="refresh()"
+    />
+    @if (!invalid() && system.value(); as info) {
+      <dl class="facts">
+        <dt>Entorno SUNAT</dt>
+        <dd>
+          <span
+            class="badge"
+            [class.badge--warning]="info.environment === 'BETA'"
+            [class.badge--critical]="info.environment === 'PROD'"
+          >
+            {{ info.environment }}
+          </span>
+        </dd>
+        <dt>Emisor de pruebas</dt>
+        <dd>{{ info.sandboxEnabled ? 'Habilitado' : 'Deshabilitado' }}</dd>
+        <dt>Versión de la API</dt>
+        <dd class="mono">{{ info.apiVersion }}</dd>
+        <dt>Hora del servidor (Lima)</dt>
+        <dd>{{ info.serverTime | limaDateTime }}</dd>
+        <dt>Fecha de Lima</dt>
+        <dd>{{ info.limaDate | calendarDate }}</dd>
+      </dl>
+    }
+  </section>
+</div>
