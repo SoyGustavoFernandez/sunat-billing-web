@@ -46,14 +46,18 @@ Abre `http://localhost:4200`. El servidor de desarrollo reenvía `/api` y `/heal
 
 ## Scripts
 
-| Script                                    | Qué hace                                                        |
-| ----------------------------------------- | --------------------------------------------------------------- |
-| `npm start`                               | Servidor de desarrollo en el puerto 4200 con proxy hacia la API |
-| `npm run build`                           | Compilación de producción en `dist/sunat-billing-web/browser`   |
-| `npm test -- --watch=false`               | Pruebas unitarias con Vitest, una sola pasada                   |
-| `npm run test:governance`                 | Autoprueba del detector de secretos y de las reglas de commit   |
-| `npm run lint`                            | ESLint (`lint:code`) y reglas de diseño (`lint:design`)         |
-| `npm run format` / `npm run format:check` | Prettier, aplicar o comprobar                                   |
+| Script                                    | Qué hace                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| `npm start`                               | Servidor de desarrollo en el puerto 4200 con proxy hacia la API            |
+| `npm run build`                           | Compilación de producción en `dist/sunat-billing-web/browser`              |
+| `npm test -- --watch=false`               | Pruebas unitarias con Vitest, una sola pasada                              |
+| `npm run test:governance`                 | Autoprueba del detector de secretos y de las reglas de commit              |
+| `npm run lint`                            | ESLint (`lint:code`) y reglas de diseño (`lint:design`)                    |
+| `npm run format` / `npm run format:check` | Prettier, aplicar o comprobar                                              |
+| `npm run test:e2e-lib`                    | Pruebas de las utilidades de la infraestructura E2E                        |
+| `npm run e2e:up` / `e2e:seed`             | Levanta la pila E2E aislada y la siembra (ver [Pruebas E2E](#pruebas-e2e)) |
+| `npm run e2e` / `npm run e2e:down`        | Ejecuta la suite de Playwright / destruye la pila y sus temporales         |
+| `npm run e2e:all`                         | `up`, `seed`, `e2e` y `down` (siempre limpia al terminar)                  |
 
 ## Acceso y seguridad
 
@@ -122,6 +126,66 @@ Con `docker run`, la imagen trae `API_UPSTREAM` vacía (sin proxy). `API_UPSTREA
 - Pon delante un terminador TLS y añade allí HSTS: la clave viaja en una cabecera.
 - Con el proxy, la API ve la IP del contenedor. En el compose de la API, define `FORWARDED_KNOWN_NETWORK` con la red del portal en formato CIDR (llega a la API como `ForwardedHeaders__KnownNetworks__0`, que es lo que configuras si la ejecutas de otra forma); si no, los 20 fallos de autenticación de una persona bloquean a todas. El proxy sobrescribe `X-Forwarded-For` con la IP que ve, así que un balanceador delante necesita su propia configuración.
 
+## Pruebas E2E
+
+Las pruebas E2E usan Playwright (Chromium sin interfaz) contra la **aplicación viva**: el portal en nginx, la API real, SQL Server y el servicio público de SUNAT Beta. No hay mocks. Los datos sintéticos de la siembra (empresas con RUC válido, certificados autofirmados, boletas, facturas, notas, una baja y webhooks) se emiten de verdad por la API.
+
+### Requisitos
+
+- Docker con `docker compose` v2.24 o superior (el override usa `!reset` y `!override`)
+- Node 24 y `npm ci`, seguido de `npx playwright install chromium` la primera vez
+- PowerShell: `powershell.exe` en Windows o `pwsh` en Linux y macOS, para `scripts/new-test-certificate.ps1` de la API
+- El repositorio de la API junto a este (`../sunat-billing-api`), o su ruta en la variable `SUNAT_API_REPO`. Solo se lee: no se modifica ni se usa su `.env`
+- Salida a `https://e-beta.sunat.gob.pe`. Si SUNAT Beta no responde, los comprobantes quedan en cola o con error y las pruebas que dependen de su respuesta fallan
+
+### Cómo ejecutarlas
+
+```bash
+npm run e2e:up      # construye las imágenes desde el código actual y espera GET /health
+npm run e2e:seed    # registra empresas y emite comprobantes por la API
+npm run e2e         # suite completa contra nginx y una prueba de humo contra ng serve con proxy
+npm run e2e:down    # elimina la pila, sus imágenes y los temporales
+```
+
+`npm run e2e:all` encadena los cuatro pasos y limpia aunque algo falle. Para una sola prueba, pasa argumentos a Playwright después de `--`: `npm run e2e -- documents -g Filter_ByType`.
+
+### Qué se levanta
+
+El proyecto de Compose se llama `sunat-e2e` y combina el `docker-compose.yml` de la API con `e2e/docker-compose.e2e.yml`, de modo que no toca nada de lo que ya corre en tu máquina:
+
+| Servicio | Contenedor       | Publicado en                    |
+| -------- | ---------------- | ------------------------------- |
+| API      | `sunat-e2e-api`  | `127.0.0.1:5081`                |
+| Portal   | `sunat-e2e-web`  | `127.0.0.1:8082`                |
+| Receptor | `sunat-e2e-hook` | `127.0.0.1:8091`                |
+| SQL      | `sunat-e2e-sql`  | sin puerto, solo la red interna |
+| Bajas    | `sunat-e2e-dbup` | termina tras migrar             |
+
+Red `sunat-e2e_default`, volumen `sunat-e2e_sunat_sql_data` e imágenes `sunat-e2e-api:e2e`, `sunat-e2e-dbup:e2e` y `sunat-e2e-web:e2e`. Los puertos se cambian con `E2E_API_PORT`, `E2E_WEB_PORT`, `E2E_HOOK_PORT` y `E2E_DEV_PORT` (4201, para `ng serve`).
+
+### Secretos y temporales
+
+- Cada `e2e:up` genera claves aleatorias (clave de plataforma, JWT, clave maestra, contraseña de SQL, contraseña de los PFX). Viajan por variables de entorno del proceso y se guardan solo en `<directorio temporal del sistema>/sunat-e2e-state`, fuera de los repositorios, con permisos restringidos. `e2e:down` borra ese directorio.
+- Los certificados PFX se crean ahí con la clave aleatoria y se borran en cuanto la API los guarda; solo queda el de la empresa que registra la prueba de la interfaz, hasta `e2e:down`.
+- Las credenciales SOL públicas de SUNAT Beta se leen de `E2E_SOL_USER` y `E2E_SOL_PASSWORD` o, si no existen, del README de la API (sección «Primer uso»). No están en este repositorio.
+- Los informes, trazas y capturas van a `e2e/.artifacts/`, ignorada por Git. Abre el informe con `npx playwright show-report e2e/.artifacts/report`.
+- Los artefactos de fallo (trazas y capturas) pueden contener la API Key efímera que la prueba tecleó o que el portal mostró una sola vez. Es una clave del stack efímero, que desaparece con `e2e:down`, y aun así no compartas esos artefactos fuera de tu equipo. En CI se conservan 3 días.
+- `e2e:down` solo actúa sobre el proyecto `sunat-e2e`: comprueba que cada contenedor, volumen y red lleva ese nombre antes de borrarlos, y elimina únicamente las tres imágenes de arriba.
+
+### Qué cubre
+
+Acceso (clave correcta, clave rechazada, otro origen por CORS, cierre de sesión), Dashboard con indicadores reales, empresas (listado, alta desde el formulario con un `.pfx` temporal, API Key mostrada una sola vez, rotación con confirmación), explorador de comprobantes con filtros, detalle con historial de envíos, visor PDF en A4, ticket 80 mm y ticket 58 mm, descarga de XML y CDR, bajas, webhooks con entregas y payload, salud del sistema y emisor sandbox. Cada prueba falla ante cualquier `console.error`, error de página o respuesta HTTP de 400 o más que no haya declarado como esperada.
+
+Limitaciones del ambiente Beta:
+
+- SUNAT Beta acepta cualquier credencial SOL, así que no hay forma natural de dejar un comprobante en `Error` ni de pedir un reintento. La siembra deja un comprobante `Rechazado` (código 2936, unidad de medida fuera de catálogo, una respuesta de SUNAT Beta de la que dependen las pruebas y que la propia siembra verifica; si SUNAT cambia o no responde, la siembra falla con un mensaje que lo distingue de un fallo del portal) y las pruebas del panel de errores comparan con los contadores de la API.
+- El Chromium sin interfaz de Playwright no trae visor de PDF. Por eso las pruebas fuerzan `navigator.pdfViewerEnabled`: con `true` comprueban la respuesta de la API (200, `application/pdf` y firma `%PDF-`) y que el `iframe` apunta a un `blob:` con ese mismo PDF; con `false` comprueban que aparece el aviso de descarga y no el marco. No se verifica el dibujo del PDF dentro del visor del navegador.
+- El portal exige `https` para los webhooks, pero la API en `Development` con `Webhooks__AllowInsecureTargets=true` acepta `http`. Por eso los webhooks de la siembra se crean por la API y la interfaz solo se prueba con la URL rechazada.
+
+### En CI
+
+`.github/workflows/e2e.yml` es manual (`workflow_dispatch`). Necesita acceso al repositorio privado de la API: pasa su nombre en `api_repository` y define el secreto `API_REPO_TOKEN`, un token con permiso de lectura sobre él. No forma parte de la CI normal para no exigir ese repositorio.
+
 ## Estructura
 
 ```text
@@ -134,6 +198,7 @@ src/
   testing/      utilidades de las pruebas
 docker/         plantillas de nginx y validación de arranque
 scripts/        detector de secretos, reglas de commit y de diseño
+e2e/            pila aislada, siembra y pruebas E2E con Playwright
 ```
 
 La pantalla de salud usa la ruta `/service-health`, porque `/health` se reenvía a la API.
