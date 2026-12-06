@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist/', 'coverage/', '.angular/']),
+  globalIgnores(['dist/', 'coverage/', '.angular/', 'e2e/.artifacts/']),
   {
     files: ['**/*.ts'],
     extends: [
@@ -64,5 +64,21 @@ export default defineConfig([
     files: ['**/*.mjs'],
     extends: [eslint.configs.recommended, prettier],
     languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
+  },
+  {
+    // The E2E suite runs on Node and evaluates some callbacks inside the browser page
+    files: ['e2e/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        AbortSignal: 'readonly',
+        Buffer: 'readonly',
+        fetch: 'readonly',
+        localStorage: 'readonly',
+        navigator: 'readonly',
+        performance: 'readonly',
+        sessionStorage: 'readonly',
+        setTimeout: 'readonly',
+      },
+    },
   },
 ]);

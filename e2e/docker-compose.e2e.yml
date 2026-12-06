@@ -1,0 +1,63 @@
+# Isolated E2E stack: combined with the compose file of the API repository under the project name sunat-e2e
+# Every container name, port, image, volume and network differs from the stack that already runs on the machine
+services:
+  sqlserver:
+    container_name: sunat-e2e-sql
+    # Not published: only the API and the migrations reach it, inside the project network
+    ports: !reset []
+
+  dbup:
+    container_name: sunat-e2e-dbup
+    image: sunat-e2e-dbup:e2e
+
+  api:
+    container_name: sunat-e2e-api
+    image: sunat-e2e-api:e2e
+    build:
+      labels:
+        e2e.api.commit: '${E2E_API_COMMIT:-unknown}'
+    ports: !override
+      - '127.0.0.1:${E2E_API_PORT:-5081}:8080'
+    environment:
+      # Origins of the E2E portal, the container and the ng serve smoke test
+      Cors__AllowedOrigins__0: 'http://localhost:${E2E_WEB_PORT:-8082}'
+      Cors__AllowedOrigins__1: 'http://127.0.0.1:${E2E_WEB_PORT:-8082}'
+      Cors__AllowedOrigins__2: 'http://localhost:${E2E_DEV_PORT:-4201}'
+      # Lets the webhook endpoints point to the local receiver, it only works in Development
+      Webhooks__AllowInsecureTargets: 'true'
+
+  web:
+    container_name: sunat-e2e-web
+    image: sunat-e2e-web:e2e
+    build:
+      context: '${E2E_WEB_CONTEXT:?E2E_WEB_CONTEXT is set by the orchestrator}'
+      dockerfile: Dockerfile
+    ports:
+      - '127.0.0.1:${E2E_WEB_PORT:-8082}:8080'
+    environment:
+      API_UPSTREAM: 'http://api:8080'
+      # Lets the login screen use the API origin directly, to exercise CORS
+      CSP_CONNECT_ORIGINS: 'http://127.0.0.1:${E2E_API_PORT:-5081} http://localhost:${E2E_API_PORT:-5081}'
+    depends_on:
+      api:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  hook:
+    container_name: sunat-e2e-hook
+    # Image already used by the portal build, nothing extra is pulled
+    image: node:24-alpine
+    user: node
+    command: ['node', '/hook/server.mjs']
+    volumes:
+      - '${E2E_HOOK_DIR:?E2E_HOOK_DIR is set by the orchestrator}:/hook:ro'
+    ports:
+      - '127.0.0.1:${E2E_HOOK_PORT:-8091}:8090'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

@@ -28,3 +28,8 @@ npm-debug.log*
 !.vscode/tasks.json
 .DS_Store
 Thumbs.db
+
+# E2E reports, traces and screenshots (the stack state lives in the OS temp directory, never here)
+/e2e/.artifacts/
+/playwright-report/
+/test-results/
