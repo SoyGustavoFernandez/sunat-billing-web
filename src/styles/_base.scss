@@ -43,6 +43,12 @@ code,
   outline-offset: 2px;
 }
 
+// Targets of the focus move after a route change are not controls, a ring around them is noise
+h1[tabindex='-1']:focus-visible,
+main[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 // Layout helpers shared by every screen
 .page-header {
   display: flex;

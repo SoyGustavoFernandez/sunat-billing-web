@@ -1,0 +1,220 @@
+// Blocks shared by the screens: filters, pager, dialog, details, tabs and one time values
+.filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  align-items: end;
+  margin-bottom: var(--space-4);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.state {
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.state__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.state__detail {
+  display: block;
+  font-weight: 400;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.pager__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  .select {
+    width: auto;
+  }
+}
+
+.dialog {
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  padding: var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow: auto;
+
+  &::backdrop {
+    background: var(--color-text);
+    opacity: 0.6;
+  }
+}
+
+.dialog__title {
+  margin-top: 0;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+// Label and value pairs of the detail screens
+.facts {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.field-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+// Groups controls only to disable them together, it draws nothing
+.form-lock {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fieldset {
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+
+  legend {
+    font-weight: 700;
+    padding: 0 var(--space-1);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.75rem;
+
+  input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--color-accent-strong);
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.tabs__tab {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[aria-selected='true'] {
+    border-bottom-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+}
+
+.secret {
+  padding: var(--space-4);
+  border: 3px solid var(--color-critical);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+
+  .alert {
+    margin-bottom: var(--space-3);
+  }
+
+  .field {
+    margin-bottom: var(--space-3);
+  }
+}
+
+.secret__title {
+  margin-top: 0;
+}
+
+// Long values such as hashes, URLs and payloads must never widen the page
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
+.payload {
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--space-2);
+  border: var(--border);
+  background: var(--color-surface-alt);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
