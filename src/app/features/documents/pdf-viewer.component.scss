@@ -1,0 +1,21 @@
+.toolbar {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.viewer {
+  display: block;
+  width: 100%;
+  height: min(80vh, 60rem);
+  border: var(--border);
+}

@@ -1,0 +1,388 @@
+<header class="page-header">
+  <h1 class="page-header__title">
+    @if (document.value(); as doc) {
+      {{ typeLabels[doc.documentType] }} {{ doc.fullNumber }}
+    } @else {
+      Comprobante
+    }
+  </h1>
+  <a routerLink="/documents">Volver a Comprobantes</a>
+</header>
+
+@if (!validId()) {
+  <p class="alert alert--critical" role="alert">El identificador del comprobante no es válido.</p>
+}
+
+<app-load-state
+  [loading]="document.loading() && !document.value()"
+  [error]="document.error()"
+  (retry)="reload()"
+/>
+
+@if (document.value(); as doc) {
+  <div class="stack" [attr.aria-busy]="document.loading()">
+    <div class="cluster actions">
+      <app-document-status [status]="doc.status" [observed]="doc.observed" />
+      @if (doc.canRetry) {
+        <button type="button" class="btn btn--primary" [disabled]="retrying()" (click)="retry()">
+          {{ retrying() ? 'Reintentando…' : 'Reintentar envío' }}
+        </button>
+      }
+      <button type="button" class="btn" [disabled]="downloading() !== null" (click)="downloadXml()">
+        Descargar XML
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [disabled]="!doc.links.cdr || downloading() !== null"
+        [attr.aria-describedby]="doc.links.cdr ? null : 'cdr-reason'"
+        (click)="downloadCdr()"
+      >
+        Descargar CDR
+      </button>
+      <button type="button" class="btn" [disabled]="document.loading()" (click)="reload()">
+        Actualizar
+      </button>
+    </div>
+    @if (!doc.links.cdr) {
+      <p class="text-muted" id="cdr-reason">
+        CDR no disponible: el comprobante todavía no tiene CDR (Document.Cdr.NotAvailable).
+      </p>
+    }
+
+    @if (doc.error) {
+      <div class="alert alert--critical">
+        @if (doc.errorCategory) {
+          Error de {{ categoryLabels[doc.errorCategory].toLowerCase() }}:
+        }
+        {{ doc.error.code }} · {{ doc.error.message }}
+      </div>
+    }
+    @if (doc.hasUnknownOutcome) {
+      <p class="alert alert--warning">
+        No se conoce el resultado del último envío: la API lo confirmará con SUNAT.
+      </p>
+    }
+    @if (doc.warnings.length > 0) {
+      <section class="alert alert--warning" aria-labelledby="warnings-title">
+        <h2 id="warnings-title">Avisos de la API</h2>
+        <ul>
+          @for (warning of doc.warnings; track $index) {
+            <li>
+              <span class="mono wrap-anywhere">{{ warning.code }}</span>: {{ warning.message }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="columns">
+      <section class="card" aria-labelledby="sale-title">
+        <h2 class="card__title" id="sale-title">Comprobante</h2>
+        <dl class="facts">
+          <dt>Emisión (Lima)</dt>
+          <dd>{{ doc.issueDate | calendarDate }} {{ doc.issueTime.slice(0, 8) }}</dd>
+          <dt>Moneda</dt>
+          <dd>{{ doc.currency }}</dd>
+          <dt>Identificador externo</dt>
+          <dd class="mono">{{ doc.externalId }}</dd>
+          <dt>Precios</dt>
+          <dd>{{ doc.pricesIncludeIgv ? 'Incluyen IGV' : 'Sin IGV' }}</dd>
+          <dt>Tasa de IGV</dt>
+          <dd>{{ (doc.igvRate * 100).toFixed(2) }} %</dd>
+          <dt>Intentos de envío</dt>
+          <dd>{{ doc.attemptCount }}</dd>
+          <dt>Próximo intento</dt>
+          <dd>{{ doc.nextAttemptAt | limaDateTime }}</dd>
+          <dt>Aceptado</dt>
+          <dd>{{ doc.acceptedAt | limaDateTime }}</dd>
+          <dt>Registrado</dt>
+          <dd>{{ doc.createdAt | limaDateTime }}</dd>
+          <dt>Actualizado</dt>
+          <dd>{{ doc.updatedAt | limaDateTime }}</dd>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="issuer-title">
+        <h2 class="card__title" id="issuer-title">Emisor</h2>
+        <dl class="facts">
+          <dt>RUC</dt>
+          <dd class="mono">{{ doc.issuer.ruc }}</dd>
+          <dt>Razón social</dt>
+          <dd>
+            <a [routerLink]="['/tenants', doc.issuer.tenantId]">{{ doc.issuer.legalName }}</a>
+          </dd>
+          <dt>Nombre comercial</dt>
+          <dd>{{ doc.issuer.tradeName ?? '—' }}</dd>
+          <dt>Dirección fiscal</dt>
+          <dd>
+            {{ doc.issuer.addressLine }}, {{ doc.issuer.district }}, {{ doc.issuer.province }},
+            {{ doc.issuer.department }} ({{ doc.issuer.ubigeo }})
+          </dd>
+        </dl>
+        <h3>Sucursal</h3>
+        <dl class="facts">
+          <dt>Nombre</dt>
+          <dd>{{ doc.branch.name ?? '—' }}</dd>
+          <dt>Dirección</dt>
+          <dd>{{ doc.branch.address ?? '—' }}</dd>
+          <dt>Código de establecimiento</dt>
+          <dd class="mono">{{ doc.branch.addressTypeCode }}</dd>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="customer-title">
+        <h2 class="card__title" id="customer-title">Cliente</h2>
+        <dl class="facts">
+          <dt>Documento</dt>
+          <dd>
+            {{ customerLabel(doc.customer.documentType) }}
+            <span class="mono">{{ doc.customer.documentNumber }}</span>
+          </dd>
+          <dt>Nombre</dt>
+          <dd>{{ doc.customer.name }}</dd>
+          <dt>Dirección</dt>
+          <dd>{{ doc.customer.address ?? '—' }}</dd>
+        </dl>
+        @if (doc.note) {
+          <h3>Nota sobre</h3>
+          <dl class="facts">
+            <dt>Comprobante</dt>
+            <dd>
+              {{ doc.note.affectedDocumentType }} {{ doc.note.affectedSeries }}-{{
+                doc.note.affectedNumber
+              }}
+              @if (doc.affectedDocument) {
+                <a [routerLink]="['/documents', doc.affectedDocument.id]">Ver afectado</a>
+                <app-document-status [status]="doc.affectedDocument.status" />
+              }
+            </dd>
+            <dt>Motivo</dt>
+            <dd>{{ doc.note.reasonCode }} · {{ doc.note.reason }}</dd>
+          </dl>
+        }
+      </section>
+    </div>
+
+    <section aria-labelledby="lines-title">
+      <h2 id="lines-title">Líneas</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="lines-title">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" class="num">#</th>
+              <th scope="col">Código</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Unidad</th>
+              <th scope="col" class="num">Cantidad</th>
+              <th scope="col" class="num">Precio unit.</th>
+              <th scope="col" class="num">Descuento</th>
+              <th scope="col">Afectación</th>
+              <th scope="col" class="num">Base</th>
+              <th scope="col" class="num">IGV</th>
+              <th scope="col" class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of doc.lines; track line.lineNumber) {
+              <tr>
+                <td class="num">{{ line.lineNumber }}</td>
+                <td class="mono">{{ line.code ?? '—' }}</td>
+                <td>{{ line.description }}</td>
+                <td>{{ line.unitCode }}</td>
+                <td class="num">{{ line.quantity | amount: 'precise' }}</td>
+                <td class="num">{{ line.unitPrice | amount: 'precise' }}</td>
+                <td class="num">{{ line.discount | amount }}</td>
+                <td class="nowrap">{{ taxLabels[line.taxType] }} ({{ line.affectationCode }})</td>
+                <td class="num">{{ line.base | amount }}</td>
+                <td class="num">{{ line.igv | amount }}</td>
+                <td class="num">{{ line.total | amount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="totals-title">
+        <h2 class="card__title" id="totals-title">Totales ({{ doc.currency }})</h2>
+        <dl class="facts totals">
+          <dt>Gravado</dt>
+          <dd>{{ doc.totals.taxableAmount | amount }}</dd>
+          <dt>Exonerado</dt>
+          <dd>{{ doc.totals.exemptAmount | amount }}</dd>
+          <dt>Inafecto</dt>
+          <dd>{{ doc.totals.unaffectedAmount | amount }}</dd>
+          <dt>Gratuito</dt>
+          <dd>{{ doc.totals.freeAmount | amount }}</dd>
+          <dt>IGV</dt>
+          <dd>{{ doc.totals.igvAmount | amount }}</dd>
+          <dt><strong>Importe total</strong></dt>
+          <dd>
+            <strong>{{ doc.totals.totalAmount | amount }}</strong>
+          </dd>
+        </dl>
+        @if (doc.installments.length > 0) {
+          <h3>Cuotas</h3>
+          <dl class="facts totals">
+            @for (installment of doc.installments; track $index) {
+              <dt>Vence {{ installment.dueDate | calendarDate }}</dt>
+              <dd>{{ installment.amount | amount }}</dd>
+            }
+          </dl>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="sunat-title">
+        <h2 class="card__title" id="sunat-title">SUNAT</h2>
+        @if (doc.sunat; as answer) {
+          <dl class="facts">
+            <dt>Código</dt>
+            <dd class="mono">{{ answer.responseCode ?? '—' }}</dd>
+            <dt>Mensaje</dt>
+            <dd>{{ answer.description ?? '—' }}</dd>
+          </dl>
+          @if (answer.notes.length > 0) {
+            <h3>Observaciones</h3>
+            <ul>
+              @for (note of answer.notes; track $index) {
+                <li class="wrap-anywhere">{{ note }}</li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="text-muted">SUNAT todavía no respondió.</p>
+        }
+        <dl class="facts">
+          <dt>Valor resumen (DigestValue)</dt>
+          <dd class="mono">{{ doc.digestValue }}</dd>
+          <dt>Contenido del QR</dt>
+          <dd class="mono">{{ doc.qrContent }}</dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="timeline-title">
+      <h2 class="card__title" id="timeline-title">Historial de envíos</h2>
+      @if (doc.submissionLogsTotal > doc.submissionLogs.length) {
+        <p class="alert alert--warning">
+          Lista recortada: se muestran los {{ doc.submissionLogs.length }} más recientes de
+          {{ doc.submissionLogsTotal }}.
+        </p>
+      }
+      <ol class="timeline">
+        @for (log of doc.submissionLogs; track log.id) {
+          <li class="timeline__item">
+            <span class="timeline__time">{{ log.startedAt | limaDateTime }}</span>
+            <strong>{{ operationLabels[log.operation] ?? log.operation }}</strong>
+            <span
+              >Intento {{ log.attemptNumber }} ·
+              {{ outcomeLabels[log.outcome] ?? log.outcome }}</span
+            >
+            <span class="text-muted">
+              {{ log.durationMs }} ms
+              @if (log.httpStatus !== null) {
+                · HTTP {{ log.httpStatus }}
+              }
+              @if (log.sunatCode) {
+                · SUNAT {{ log.sunatCode }}
+              }
+            </span>
+            @if (log.message) {
+              <span class="wrap-anywhere">{{ log.message }}</span>
+            }
+          </li>
+        } @empty {
+          <li class="text-muted">Todavía no hay envíos registrados.</li>
+        }
+      </ol>
+    </section>
+
+    @if (doc.relatedNotes.length > 0) {
+      <section aria-labelledby="notes-title">
+        <h2 id="notes-title">Notas relacionadas</h2>
+        @if (doc.relatedNotesTotal > doc.relatedNotes.length) {
+          <p class="alert alert--warning">
+            Lista recortada: {{ doc.relatedNotes.length }} de {{ doc.relatedNotesTotal }}.
+          </p>
+        }
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="notes-title">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Número</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Emisión</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (note of doc.relatedNotes; track note.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/documents', note.id]">{{ note.fullNumber }}</a>
+                  </td>
+                  <td>{{ typeLabels[note.documentType] }}</td>
+                  <td>{{ note.issueDate | calendarDate }}</td>
+                  <td>{{ note.reasonCode ?? '—' }}</td>
+                  <td><app-document-status [status]="note.status" /></td>
+                  <td class="num">{{ note.totalAmount | amount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (doc.voidBatches.length > 0) {
+      <section aria-labelledby="voids-title">
+        <h2 id="voids-title">Bajas y resúmenes que lo incluyen</h2>
+        @if (doc.voidBatchesTotal > doc.voidBatches.length) {
+          <p class="alert alert--warning">
+            Lista recortada: {{ doc.voidBatches.length }} de {{ doc.voidBatchesTotal }}.
+          </p>
+        }
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="voids-title">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Identificador</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Ticket</th>
+                <th scope="col">SUNAT</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Creado (Lima)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (batch of doc.voidBatches; track batch.id) {
+                <tr>
+                  <td class="nowrap">
+                    <a routerLink="/voids" [queryParams]="{ tenantId: doc.tenantId }">
+                      {{ batch.identifier }}
+                    </a>
+                  </td>
+                  <td>{{ voidKindLabels[batch.kind] }}</td>
+                  <td><app-void-status [status]="batch.status" /></td>
+                  <td class="mono">{{ batch.ticket ?? '—' }}</td>
+                  <td>{{ batch.sunatCode }} {{ batch.sunatDescription }}</td>
+                  <td>{{ batch.reason }}</td>
+                  <td class="nowrap">{{ batch.createdAt | limaDateTime }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @for (documentId of [doc.id]; track documentId) {
+      <app-pdf-viewer [documentId]="documentId" [name]="doc.fullNumber" />
+    }
+  </div>
+}

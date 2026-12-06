@@ -1,0 +1,138 @@
+<header class="page-header">
+  <h1 class="page-header__title" id="documents-title">Comprobantes</h1>
+</header>
+
+<form class="filters" role="search" [formGroup]="form" (ngSubmit)="submit()">
+  <app-tenant-select [value]="tenantId()" (valueChange)="pickTenant($event)" />
+  <div class="field">
+    <label class="field__label" for="documentType">Tipo</label>
+    <select class="select" id="documentType" formControlName="documentType">
+      <option value="">Todos</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ type }} · {{ typeLabels[type] }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="status">Estado</label>
+    <select class="select" id="status" formControlName="status">
+      <option value="">Todos</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="series">Serie</label>
+    <input class="input mono" id="series" formControlName="series" maxlength="4" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="number">Número</label>
+    <input class="input mono" id="number" formControlName="number" inputmode="numeric" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="customerDoc">Documento del cliente</label>
+    <input
+      class="input mono"
+      id="customerDoc"
+      formControlName="customerDoc"
+      maxlength="15"
+      autocomplete="off"
+    />
+  </div>
+  <div class="field">
+    <label class="field__label" for="fromDate">Emitido desde</label>
+    <input class="input" id="fromDate" type="date" formControlName="fromDate" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="toDate">Emitido hasta</label>
+    <input class="input" id="toDate" type="date" formControlName="toDate" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="search">Buscar</label>
+    <input
+      class="input"
+      id="search"
+      type="search"
+      formControlName="search"
+      maxlength="100"
+      autocomplete="off"
+      placeholder="Cliente, externalId o serie-número"
+    />
+  </div>
+  <div class="filters__actions">
+    <button type="submit" class="btn btn--primary">Filtrar</button>
+    <button type="button" class="btn" (click)="clear()">Limpiar</button>
+  </div>
+</form>
+
+<div aria-live="assertive">
+  @if (problem()) {
+    <p class="field__error">{{ problem() }}</p>
+  }
+</div>
+
+<app-load-state
+  [loading]="documents.loading()"
+  [error]="documents.error()"
+  [empty]="documents.value()?.items?.length === 0"
+  emptyText="No encontré comprobantes con esos filtros."
+  (retry)="reload()"
+/>
+
+@if (documents.value(); as list) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-labelledby="documents-title"
+    [attr.aria-busy]="documents.loading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Emisión</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Número</th>
+          <th scope="col">Empresa</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Estado</th>
+          <th scope="col">SUNAT</th>
+          <th scope="col" class="num">IGV</th>
+          <th scope="col" class="num">Total</th>
+          <th scope="col">Actualizado (Lima)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of list.items; track item.id) {
+          <tr>
+            <td class="nowrap">{{ item.issueDate | calendarDate }}</td>
+            <td class="nowrap">{{ typeLabels[item.documentType] }}</td>
+            <td class="nowrap">
+              <a [routerLink]="['/documents', item.id]">{{ item.fullNumber }}</a>
+            </td>
+            <td>{{ item.tenantLegalName }}</td>
+            <td>
+              {{ item.customerName }}
+              <span class="text-muted nowrap">
+                {{ customerLabel(item.customerDocType) }} {{ item.customerDocNumber }}
+              </span>
+            </td>
+            <td><app-document-status [status]="item.status" [observed]="item.observed" /></td>
+            <td class="mono" [title]="item.sunatDescription ?? ''">{{ item.sunatCode ?? '—' }}</td>
+            <td class="num">{{ item.igvAmount | amount }}</td>
+            <td class="num">{{ item.currency }} {{ item.totalAmount | amount }}</td>
+            <td class="nowrap">{{ item.updatedAt | limaDateTime }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="list.page"
+    [pageSize]="list.pageSize"
+    [total]="list.total"
+    (pageChange)="goTo($event)"
+    (pageSizeChange)="resize($event)"
+  />
+}

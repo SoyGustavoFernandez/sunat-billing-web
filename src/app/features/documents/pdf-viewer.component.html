@@ -1,0 +1,34 @@
+<section class="card" aria-labelledby="pdf-title">
+  <h2 class="card__title" id="pdf-title">Representación impresa</h2>
+  <div class="cluster toolbar">
+    <fieldset class="formats">
+      <legend class="visually-hidden">Formato del PDF</legend>
+      @for (option of formats; track option.value) {
+        <label class="check">
+          <input
+            type="radio"
+            name="pdfFormat"
+            [value]="option.value"
+            [checked]="format() === option.value"
+            (change)="choose(option.value)"
+          />
+          {{ option.label }}
+        </label>
+      }
+    </fieldset>
+    <button type="button" class="btn" [disabled]="!file()" (click)="save()">Descargar PDF</button>
+  </div>
+
+  <app-load-state [loading]="loading()" [error]="error()" (retry)="reload()" />
+
+  @if (source(); as url) {
+    @if (canEmbed) {
+      <iframe class="viewer" title="Vista previa del PDF" [src]="url"></iframe>
+      <p class="text-muted">Si no ves la vista previa, descarga el PDF de {{ name() }}.</p>
+    } @else {
+      <p class="alert alert--info">
+        Este navegador no muestra PDF dentro de la página: descárgalo.
+      </p>
+    }
+  }
+</section>
