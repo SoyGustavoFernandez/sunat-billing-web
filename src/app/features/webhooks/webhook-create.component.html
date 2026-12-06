@@ -1,0 +1,63 @@
+<app-dialog [open]="open()" heading="Nuevo webhook" (dismissed)="dismiss()">
+  @if (result(); as webhook) {
+    <app-one-time-secret
+      heading="Secreto del webhook"
+      label="Secreto de firma"
+      [value]="webhook.secret"
+      warning="El destino lo necesita para verificar la firma HMAC."
+      (copied)="markCopied()"
+      (done)="hideSecret()"
+    />
+    <div class="dialog__actions">
+      <button type="button" class="btn" (click)="dismiss()">Cerrar</button>
+    </div>
+  } @else if (open()) {
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-tenant-select
+        placeholder="Elige una empresa"
+        [value]="tenantId()"
+        (valueChange)="chosenTenant.set($event)"
+      />
+      <div class="field">
+        <label class="field__label" for="webhookUrl">URL de destino (https)</label>
+        <input
+          class="input"
+          id="webhookUrl"
+          type="url"
+          formControlName="url"
+          maxlength="500"
+          autocomplete="off"
+          [attr.aria-invalid]="!!error('url')"
+          aria-describedby="webhookUrl-error"
+        />
+        <span class="field__error" id="webhookUrl-error">{{ error('url') }}</span>
+      </div>
+      <fieldset class="fieldset" aria-describedby="webhookEvents-error">
+        <legend>Eventos</legend>
+        @for (event of events; track event.value) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [value]="event.value"
+              [checked]="selected().includes(event.value)"
+              (change)="toggleEvent(event.value)"
+            />
+            {{ event.label }} <span class="text-muted mono">{{ event.value }}</span>
+          </label>
+        }
+        <span class="field__error" id="webhookEvents-error" role="alert">{{ eventsError() }}</span>
+      </fieldset>
+      <div aria-live="assertive">
+        @if (errorMessage()) {
+          <p class="alert alert--critical">{{ errorMessage() }}</p>
+        }
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn" [disabled]="busy()" (click)="dismiss()">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="busy()">
+          {{ busy() ? 'Creando…' : 'Crear webhook' }}
+        </button>
+      </div>
+    </form>
+  }
+</app-dialog>

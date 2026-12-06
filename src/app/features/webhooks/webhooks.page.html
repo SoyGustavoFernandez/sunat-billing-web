@@ -1,0 +1,79 @@
+<header class="page-header">
+  <h1 class="page-header__title">Webhooks</h1>
+  <button type="button" class="btn btn--primary" (click)="creating.set(true)">Nuevo webhook</button>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Vistas de webhooks">
+  @for (item of tabs; track item.id; let index = $index) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      class="tabs__tab"
+      [id]="'tab-' + item.id"
+      [attr.aria-selected]="tab() === item.id"
+      [attr.aria-controls]="tab() === item.id ? 'webhooks-panel' : null"
+      [attr.tabindex]="tab() === item.id ? 0 : -1"
+      (click)="select(item.id)"
+      (keydown)="moveTab($event, index)"
+    >
+      {{ item.label }}
+    </button>
+  }
+</div>
+
+<div id="webhooks-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+  <div class="filters" role="search">
+    <app-tenant-select [value]="tenantId() ?? ''" (valueChange)="filter('tenantId', $event)" />
+    @if (tab() === 'deliveries') {
+      <div class="field">
+        <label class="field__label" for="endpointFilter">Endpoint</label>
+        <select
+          class="select"
+          id="endpointFilter"
+          (change)="filter('endpointId', selected($event))"
+        >
+          <option value="" [selected]="!endpointId()">Todos</option>
+          @for (endpoint of endpoints(); track endpoint.id) {
+            <option [value]="endpoint.id" [selected]="endpoint.id === endpointId()">
+              {{ endpoint.url }}{{ endpoint.isActive ? '' : ' (eliminado)' }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="deliveryStatus">Estado</label>
+        <select class="select" id="deliveryStatus" (change)="filter('status', selected($event))">
+          <option value="" [selected]="!status()">Todos</option>
+          @for (value of statuses; track value) {
+            <option [value]="value" [selected]="status() === value">
+              {{ statusLabels[value] }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+
+  @if (tab() === 'endpoints') {
+    <app-webhook-endpoints
+      [query]="endpointQuery()"
+      [version]="version()"
+      (pageChange)="goTo($event)"
+      (pageSizeChange)="resize($event)"
+    />
+  } @else {
+    <app-webhook-deliveries
+      [query]="deliveryQuery()"
+      (pageChange)="goTo($event)"
+      (pageSizeChange)="resize($event)"
+    />
+  }
+</div>
+
+<app-webhook-create
+  [open]="creating()"
+  [initialTenantId]="tenantId() ?? ''"
+  (created)="afterCreated()"
+  (closed)="creating.set(false)"
+/>

@@ -1,0 +1,90 @@
+<div class="filters__actions">
+  <button type="button" class="btn btn--sm" [disabled]="deliveries.loading()" (click)="reload()">
+    Actualizar entregas
+  </button>
+</div>
+
+<app-load-state
+  [loading]="deliveries.loading()"
+  [error]="deliveries.error()"
+  [empty]="deliveries.value()?.items?.length === 0"
+  emptyText="No hay entregas con esos filtros."
+  (retry)="reload()"
+/>
+
+@if (deliveries.value(); as list) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="Entregas de webhooks"
+    [attr.aria-busy]="deliveries.loading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Creada (Lima)</th>
+          <th scope="col">RUC</th>
+          <th scope="col">Evento</th>
+          <th scope="col">URL</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="num">HTTP</th>
+          <th scope="col" class="num">Intentos</th>
+          <th scope="col">Error</th>
+          <th scope="col">Próximo / entregado</th>
+          <th scope="col">Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (delivery of list.items; track delivery.id) {
+          <tr>
+            <td class="nowrap">{{ delivery.createdAt | limaDateTime }}</td>
+            <td class="mono">{{ delivery.tenantRuc }}</td>
+            <td class="mono">{{ delivery.eventType }}</td>
+            <td class="mono wrap-anywhere">{{ delivery.url }}</td>
+            <td>
+              <span class="badge" [class]="statusBadges[delivery.status]">
+                {{ statusLabels[delivery.status] }}
+              </span>
+            </td>
+            <td class="num">{{ delivery.lastHttpStatus ?? '—' }}</td>
+            <td class="num">{{ delivery.attemptCount }}</td>
+            <td class="wrap-anywhere">{{ delivery.lastError ?? '—' }}</td>
+            <td class="nowrap">
+              @if (delivery.deliveredAt) {
+                Entregado {{ delivery.deliveredAt | limaDateTime }}
+              } @else {
+                {{ delivery.nextAttemptAt | limaDateTime }}
+              }
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn--sm"
+                [attr.aria-expanded]="expanded() === delivery.id"
+                [attr.aria-label]="'Payload del evento ' + delivery.eventType"
+                (click)="toggle(delivery.id)"
+              >
+                {{ expanded() === delivery.id ? 'Ocultar' : 'Ver' }}
+              </button>
+            </td>
+          </tr>
+          @if (expanded() === delivery.id) {
+            <tr>
+              <td colspan="10">
+                <pre class="payload" tabindex="0">{{ format(delivery.payload) }}</pre>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="list.page"
+    [pageSize]="list.pageSize"
+    [total]="list.total"
+    (pageChange)="pageChange.emit($event)"
+    (pageSizeChange)="pageSizeChange.emit($event)"
+  />
+}

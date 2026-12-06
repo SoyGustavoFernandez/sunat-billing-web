@@ -1,0 +1,77 @@
+<app-load-state
+  [loading]="webhooks.loading()"
+  [error]="webhooks.error()"
+  [empty]="webhooks.value()?.items?.length === 0"
+  emptyText="No hay webhooks registrados."
+  (retry)="reload()"
+/>
+
+@if (webhooks.value(); as list) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="Endpoints registrados"
+    [attr.aria-busy]="webhooks.loading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Empresa</th>
+          <th scope="col">URL</th>
+          <th scope="col">Eventos</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Creado (Lima)</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (webhook of list.items; track webhook.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/tenants', webhook.tenantId]">{{ webhook.tenantLegalName }}</a>
+            </td>
+            <td class="mono wrap-anywhere">{{ webhook.url }}</td>
+            <td class="mono">{{ webhook.events.join(', ') }}</td>
+            <td>
+              <span class="badge" [class.badge--success]="webhook.isActive">
+                {{ webhook.isActive ? 'Activo' : 'Eliminado' }}
+              </span>
+            </td>
+            <td class="nowrap">{{ webhook.createdAt | limaDateTime }}</td>
+            <td class="nowrap">
+              <a
+                routerLink="/webhooks"
+                [queryParams]="{
+                  tab: 'deliveries',
+                  tenantId: webhook.tenantId,
+                  endpointId: webhook.id,
+                }"
+              >
+                Entregas
+              </a>
+              @if (webhook.isActive) {
+                <button
+                  type="button"
+                  class="btn btn--sm btn--danger"
+                  [disabled]="removing() !== null"
+                  [attr.aria-label]="'Eliminar ' + webhook.url"
+                  (click)="remove(webhook)"
+                >
+                  Eliminar
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="list.page"
+    [pageSize]="list.pageSize"
+    [total]="list.total"
+    (pageChange)="pageChange.emit($event)"
+    (pageSizeChange)="pageSizeChange.emit($event)"
+  />
+}
