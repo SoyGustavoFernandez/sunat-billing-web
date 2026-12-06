@@ -1,0 +1,164 @@
+<header class="page-header">
+  <h1 class="page-header__title">Dashboard</h1>
+  <div class="cluster">
+    @if (data(); as current) {
+      <span class="text-muted">
+        Actualizado: {{ current.overview.generatedAt | limaDateTime }} (Lima)
+      </span>
+    }
+    <label class="field">
+      <span class="field__label">Actualización automática</span>
+      <select class="select" id="autoRefresh" (change)="changeInterval($event)">
+        @for (seconds of refreshOptions; track seconds) {
+          <option [value]="seconds" [selected]="seconds === every()">
+            {{ seconds === 0 ? 'Apagada' : 'Cada ' + seconds + ' s' }}
+          </option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn btn--primary" [disabled]="loading()" (click)="refresh()">
+      Actualizar
+    </button>
+  </div>
+</header>
+
+<app-load-state [loading]="loading() && !data()" [error]="error()" (retry)="refresh()" />
+@if (error() && data()) {
+  <p class="alert alert--warning">Estas cifras son de la última actualización correcta.</p>
+}
+
+@if (data(); as current) {
+  <div class="stack" [attr.aria-busy]="loading()">
+    <ul class="kpis" aria-label="Indicadores">
+      @for (kpi of kpis(); track kpi.label) {
+        <li class="kpi" [class]="'kpi--' + kpi.tone">
+          <span class="kpi__value">{{ kpi.value }}</span>
+          @if (kpi.link) {
+            <a class="kpi__label" [routerLink]="kpi.link" [queryParams]="kpi.params ?? {}">
+              {{ kpi.label }}
+            </a>
+          } @else {
+            <span class="kpi__label">{{ kpi.label }}</span>
+          }
+          @if (kpi.detail) {
+            <span class="kpi__detail">{{ kpi.detail }}</span>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="certificates-title">
+        <h2 class="card__title" id="certificates-title">Alertas de certificados</h2>
+        @if (current.overview.certificateAlerts.length === 0) {
+          <p class="text-muted">Ningún certificado vence en los próximos 30 días.</p>
+        } @else {
+          @if (
+            current.overview.certificateAlertsTotal > current.overview.certificateAlerts.length
+          ) {
+            <p class="alert alert--warning">
+              Se muestran {{ current.overview.certificateAlerts.length }} de
+              {{ current.overview.certificateAlertsTotal }} alertas.
+            </p>
+          }
+          <ul class="alerts">
+            @for (alert of current.overview.certificateAlerts; track alert.tenantId) {
+              <li class="alerts__item">
+                <app-certificate-badge
+                  [facts]="{ daysRemaining: alert.daysRemaining, isExpired: alert.isExpired }"
+                />
+                <a [routerLink]="['/tenants', alert.tenantId]">{{ alert.legalName }}</a>
+                <span class="text-muted">
+                  {{ alert.ruc }} · vence {{ alert.notAfter | limaDateTime }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="errors-title">
+        <h2 class="card__title" id="errors-title">Comprobantes en error</h2>
+        @if (current.failed.items.length === 0) {
+          <p class="text-muted">No hay comprobantes en error.</p>
+        } @else {
+          @if (current.failed.total > current.failed.items.length) {
+            <p class="alert alert--warning">
+              Se muestran {{ current.failed.items.length }} de {{ current.failed.total }}.
+              <a routerLink="/documents" [queryParams]="{ status: 'Error' }">Ver todos</a>
+            </p>
+          }
+          <ul class="alerts">
+            @for (item of current.failed.items; track item.id) {
+              <li class="alerts__item">
+                <a [routerLink]="['/documents', item.id]">{{ item.fullNumber }}</a>
+                <span class="text-muted">{{ item.tenantLegalName }}</span>
+                @if (item.errorCategory) {
+                  <span class="badge badge--danger">{{ categoryLabels[item.errorCategory] }}</span>
+                }
+                <span class="wrap-anywhere">
+                  {{ item.sunatCode }} {{ item.sunatDescription }}
+                </span>
+                @if (item.errorCategory === 'Expired') {
+                  <span class="text-muted">Plazo vencido: ya no se puede reintentar.</span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn--sm"
+                    [disabled]="retrying() !== null"
+                    [attr.aria-label]="'Reintentar ' + item.fullNumber"
+                    (click)="retry(item)"
+                  >
+                    {{ retrying() === item.id ? 'Reintentando…' : 'Reintentar' }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <section aria-labelledby="recent-title">
+      <h2 id="recent-title">Últimos comprobantes</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="recent-title">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Registrado (Lima)</th>
+              <th scope="col">Emisión</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Número</th>
+              <th scope="col">Empresa</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of current.recent.items; track item.id) {
+              <tr>
+                <td class="nowrap">{{ item.createdAt | limaDateTime }}</td>
+                <td>{{ item.issueDate | calendarDate }}</td>
+                <td class="nowrap">{{ typeLabels[item.documentType] }}</td>
+                <td class="nowrap">
+                  <a [routerLink]="['/documents', item.id]">{{ item.fullNumber }}</a>
+                </td>
+                <td>{{ item.tenantLegalName }}</td>
+                <td>{{ item.customerName }}</td>
+                <td>
+                  <app-document-status [status]="item.status" [observed]="item.observed" />
+                </td>
+                <td class="num">{{ item.currency }} {{ item.totalAmount | amount }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="table__empty">Todavía no hay comprobantes.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}
