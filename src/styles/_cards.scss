@@ -1,0 +1,64 @@
+.card {
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.card__title {
+  margin-top: 0;
+}
+
+.stat__value {
+  display: block;
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+}
+
+// Messages inside the page, --critical is reserved for what needs action now
+.alert {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.alert--critical,
+.alert--error {
+  // The green ring cannot be seen on solid red, everything focused here takes the dark one
+  --focus-ring: 3px solid var(--color-focus-on-critical);
+
+  border-color: var(--color-critical);
+  background: var(--color-critical);
+  color: var(--color-on-critical);
+  font-weight: 600;
+
+  a {
+    color: inherit;
+  }
+}
+
+.alert--warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+
+.alert--success {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.alert--info {
+  border-color: var(--color-info-text);
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
+}

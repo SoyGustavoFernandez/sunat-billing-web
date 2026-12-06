@@ -1,0 +1,42 @@
+<a class="skip-link" href="#content" (click)="focusContent($event, content)">Saltar al contenido</a>
+
+<header class="topbar">
+  <span class="topbar__brand">Facturación SUNAT</span>
+  <nav class="topbar__nav" aria-label="Principal">
+    @for (item of items; track item.path) {
+      <a
+        class="topbar__link"
+        [routerLink]="item.path"
+        routerLinkActive="topbar__link--active"
+        ariaCurrentWhenActive="page"
+      >
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+  <div class="topbar__session">
+    @if (system(); as info) {
+      <span
+        class="badge"
+        [class.badge--warning]="info.environment === 'BETA'"
+        [class.badge--critical]="info.environment === 'PROD'"
+      >
+        SUNAT {{ info.environment }}
+      </span>
+    } @else if (environmentUnknown()) {
+      <span class="badge badge--critical">Entorno desconocido</span>
+    }
+    <span class="topbar__api" title="API conectada">{{ apiLabel() }}</span>
+    <button type="button" class="btn btn--sm" (click)="signOut()">Cerrar sesión</button>
+  </div>
+</header>
+
+@if (environmentUnknown() && system() === null) {
+  <p class="alert alert--warning environment-warning" role="alert">
+    No pude confirmar el entorno de SUNAT de esta API. Revisa la URL base y la API antes de operar.
+  </p>
+}
+
+<main #content id="content" class="content" tabindex="-1">
+  <router-outlet />
+</main>

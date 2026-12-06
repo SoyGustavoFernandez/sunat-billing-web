@@ -1,0 +1,32 @@
+<div class="center">
+  <div class="center__region" role="alert" aria-live="assertive" aria-atomic="false">
+    @for (item of errors(); track item.id) {
+      <div class="alert alert--critical center__item">
+        <span>{{ item.message }}</span>
+        <button
+          type="button"
+          class="btn btn--sm"
+          aria-label="Cerrar aviso"
+          (click)="dismiss(item.id)"
+        >
+          Cerrar
+        </button>
+      </div>
+    }
+  </div>
+  <div class="center__region" role="status" aria-live="polite" aria-atomic="false">
+    @for (item of messages(); track item.id) {
+      <div class="alert center__item" [class]="'alert--' + item.level">
+        <span>{{ item.message }}</span>
+        <button
+          type="button"
+          class="btn btn--sm"
+          aria-label="Cerrar aviso"
+          (click)="dismiss(item.id)"
+        >
+          Cerrar
+        </button>
+      </div>
+    }
+  </div>
+</div>

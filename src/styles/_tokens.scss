@@ -1,0 +1,53 @@
+// Solid colours only, every text and background pair is verified by scripts/check-design.mjs
+:root {
+  // Neutral surfaces and text
+  --color-bg: #f4f5f4;
+  --color-surface: #ffffff;
+  --color-surface-alt: #e9ece9;
+  --color-border: #c8cdc8;
+  --color-border-strong: #6a736a;
+  --color-text: #111511;
+  --color-text-muted: #49514a;
+
+  // Accent: --color-accent is for borders, focus and marks, white text needs --color-accent-strong
+  --color-accent: #228b22;
+  --color-accent-strong: #1b701b;
+  --color-accent-hover: #145614;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e4f2e4;
+  --color-accent-text: #145614;
+
+  // Critical: solid red takes black text, red text on light backgrounds uses --color-critical-text
+  --color-critical: #ff0000;
+  --color-on-critical: #000000;
+  --color-focus-on-critical: #000000;
+  --color-critical-text: #a30000;
+  --color-critical-soft: #ffe6e6;
+
+  // Warning: solid amber takes dark text
+  --color-warning: #ffb000;
+  --color-on-warning: #111511;
+  --color-warning-text: #704600;
+  --color-warning-soft: #fff1cf;
+
+  --color-info-text: #0b4a8f;
+  --color-info-soft: #e3eefb;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --font-size-sm: 0.8125rem;
+  --font-size: 0.875rem;
+  --font-size-lg: 1rem;
+  --font-size-xl: 1.375rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --radius: 4px;
+  --border: 1px solid var(--color-border);
+  --focus-ring: 3px solid var(--color-accent);
+}

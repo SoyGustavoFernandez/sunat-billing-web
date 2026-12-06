@@ -1,0 +1,53 @@
+// .field wraps a .field__label, one control and its .field__hint or .field__error
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field__hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.field__error {
+  color: var(--color-critical-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+
+  // A live region has to stay rendered, screen readers miss text added to one that was hidden
+  &:empty:not([role]) {
+    display: none;
+  }
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+
+  &:disabled {
+    background: var(--color-surface-alt);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-critical-text);
+    border-width: 2px;
+  }
+}
+
+.textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
