@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, qa]
+  pull_request:
+    branches: [main, qa]
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: '0'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  # No concurrency here: a cancelled run would leave its commit range unchecked
+  governance:
+    name: Security & Governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Self-test the secret scanner and the commit rules
+        run: npm run test:governance
+
+      - name: Scan the whole tree for secrets
+        if: ${{ !cancelled() }}
+        run: node scripts/detect-secrets.mjs "$(git hash-object -t tree /dev/null)" HEAD
+
+      - name: Scan each new commit for secrets
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/check-commits.sh secrets
+
+      - name: Validate commit messages
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/check-commits.sh messages
+
+  quality:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: quality-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint and design rules
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Production build
+        run: npm run build
+
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    name: Docker Build Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: docker-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the Dockerfile
+        run: docker build --check .
+
+      - name: Build the image
+        run: docker build -t sunat-billing-web:ci .
+
+      - name: Smoke test without an API
+        run: |
+          docker run -d --name portal -p 127.0.0.1:8081:8080 -e API_UPSTREAM=http://no-api:8080 sunat-billing-web:ci
+          curl --silent --show-error --fail --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/healthz
+          curl --silent --show-error --fail http://127.0.0.1:8081/documents | grep -q '<app-root'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/health)" = 502
+          test "$(curl --silent --path-as-is --output /dev/null --write-out '%{http_code}' 'http://127.0.0.1:8081/swagger/..%2Fapi/x')" = 400
+
+      - name: Reject an upstream with a path
+        run: |
+          if docker run --rm -e API_UPSTREAM=http://no-api:8080/base sunat-billing-web:ci; then exit 1; fi

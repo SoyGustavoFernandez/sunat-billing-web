@@ -1,0 +1,19 @@
+# Only what the build needs enters the context
+*
+!package.json
+!package-lock.json
+!angular.json
+!tsconfig.json
+!tsconfig.app.json
+!public
+!src
+!docker
+**/*.spec.ts
+src/testing
+**/.env
+**/.env.*
+**/*.env
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key

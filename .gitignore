@@ -1,0 +1,30 @@
+# Build and test output
+/dist/
+/out-tsc/
+/coverage/
+/.angular/
+__screenshots__/
+
+# Dependencies and logs
+node_modules/
+*.log
+npm-debug.log*
+
+# Local configuration and key material
+.env
+.env.*
+*.env
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Editors and system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db

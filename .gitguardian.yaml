@@ -1,0 +1,6 @@
+version: 2
+
+secret:
+  # Only generated files: never add src/, .env files or any other path written by hand
+  ignored_paths:
+    - 'package-lock.json'
