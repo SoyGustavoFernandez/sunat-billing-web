@@ -22,7 +22,12 @@ describe('application routes', () => {
       const harness = await RouterTestingHarness.create();
 
       await harness.navigateByUrl(path);
-      http.expectOne('/api/v1/admin/system').flush({ environment: 'BETA', sandboxEnabled: true });
+      // The shell asks once; only the health screen asks a second time, on purpose
+      const requests = http.match('/api/v1/admin/system');
+      expect(requests).toHaveLength(path === '/service-health' ? 2 : 1);
+      requests.forEach((request) => {
+        request.flush({ environment: 'BETA', sandboxEnabled: true });
+      });
       await harness.fixture.whenStable();
 
       const screen = harness.routeNativeElement;

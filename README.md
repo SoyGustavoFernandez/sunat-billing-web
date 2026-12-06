@@ -4,7 +4,21 @@ Portal web de administración y monitoreo de la API de facturación electrónica
 
 ## Estado
 
-La base está lista: acceso, sesión, manejo de errores, clientes tipados de todos los endpoints, estilos y gobierno del repositorio. Las pantallas de panel, empresas, comprobantes, bajas, webhooks, salud y pruebas son todavía marcadores de posición.
+El portal ya tiene todas sus pantallas. Cada una muestra estados de carga, vacío y error, respeta el `Retry-After` de un 429 y se adapta desde unos 375 px hasta escritorio.
+
+| Ruta              | Qué hace                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/dashboard`      | Indicadores, últimos comprobantes y alertas (certificados, comprobantes en error con reintento). Se actualiza a mano o cada 30 o 60 s, y se detiene al salir o con la pestaña oculta |
+| `/tenants`        | Empresas con búsqueda y paginación. `/tenants/new` las registra y muestra la API Key una sola vez                                                                                    |
+| `/tenants/:id`    | Certificado, credenciales SOL, URL de consulta, rotación de API Key y accesos a sus comprobantes, webhooks y bajas                                                                   |
+| `/documents`      | Filtros combinables reflejados en la URL (sin documento ni búsqueda del cliente) y paginación                                                                                        |
+| `/documents/:id`  | Detalle, historial de envíos, visor PDF (A4, ticket 80 y 58 mm), descargas, reintento, notas y bajas relacionadas                                                                    |
+| `/voids`          | Lotes de baja (RA) y resúmenes (RC) con sus comprobantes                                                                                                                             |
+| `/webhooks`       | Endpoints (alta con secreto de un solo uso, baja con confirmación) y entregas con su payload                                                                                         |
+| `/service-health` | Estado de `/health`, `/health/live` y datos de `admin/system`                                                                                                                        |
+| `/sandbox`        | Emite boletas, facturas y notas de crédito de prueba. Solo con la API en entorno BETA y con el emisor habilitado                                                                     |
+
+Los secretos que devuelve la API (API Key de empresa y rotada, secreto de webhook) solo viven en memoria mientras se muestran: no pasan por `localStorage`, `sessionStorage` ni la URL. El portal avisa antes de salir sin haberlos copiado.
 
 ## Requisitos
 

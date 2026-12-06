@@ -1,19 +1,17 @@
 <a class="skip-link" href="#content" (click)="focusContent($event, content)">Saltar al contenido</a>
 
-<header class="topbar">
+<header class="topbar" [attr.inert]="menuOpen() ? '' : null">
+  <button
+    #menuButton
+    type="button"
+    class="btn btn--sm topbar__menu"
+    aria-controls="sidebar"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="openMenu()"
+  >
+    Menú
+  </button>
   <span class="topbar__brand">Facturación SUNAT</span>
-  <nav class="topbar__nav" aria-label="Principal">
-    @for (item of items; track item.path) {
-      <a
-        class="topbar__link"
-        [routerLink]="item.path"
-        routerLinkActive="topbar__link--active"
-        ariaCurrentWhenActive="page"
-      >
-        {{ item.label }}
-      </a>
-    }
-  </nav>
   <div class="topbar__session">
     @if (system(); as info) {
       <span
@@ -26,17 +24,67 @@
     } @else if (environmentUnknown()) {
       <span class="badge badge--critical">Entorno desconocido</span>
     }
+    <a class="topbar__health" routerLink="/service-health">
+      API:
+      <span class="badge" [class]="healthBadge()" role="status">{{ healthLabel() }}</span>
+    </a>
     <span class="topbar__api" title="API conectada">{{ apiLabel() }}</span>
     <button type="button" class="btn btn--sm" (click)="signOut()">Cerrar sesión</button>
   </div>
 </header>
 
-@if (environmentUnknown() && system() === null) {
-  <p class="alert alert--warning environment-warning" role="alert">
-    No pude confirmar el entorno de SUNAT de esta API. Revisa la URL base y la API antes de operar.
-  </p>
-}
+<div class="frame">
+  @if (menuOpen()) {
+    <button
+      type="button"
+      class="frame__backdrop"
+      aria-label="Cerrar menú"
+      (click)="closeMenu()"
+    ></button>
+  }
 
-<main #content id="content" class="content" tabindex="-1">
-  <router-outlet />
-</main>
+  <div #sidebar id="sidebar" class="sidebar" [class.sidebar--open]="menuOpen()">
+    <button type="button" class="btn btn--sm sidebar__close" (click)="closeMenu()">
+      Cerrar menú
+    </button>
+    <button
+      type="button"
+      class="btn btn--sm sidebar__collapse"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+      (click)="toggleCollapsed()"
+    >
+      {{ collapsed() ? '»' : '« Contraer' }}
+    </button>
+    <nav aria-label="Principal">
+      @for (item of items(); track item.path) {
+        <a
+          class="sidebar__link"
+          [routerLink]="item.path"
+          routerLinkActive="sidebar__link--active"
+          ariaCurrentWhenActive="page"
+          [title]="item.label"
+        >
+          <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path [attr.d]="item.icon" />
+          </svg>
+          <span class="sidebar__label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </div>
+
+  <div class="frame__main" [attr.inert]="menuOpen() ? '' : null">
+    @if (environmentUnknown() && system() === null) {
+      <p class="alert alert--warning environment-warning" role="alert">
+        No pude confirmar el entorno de SUNAT de esta API. Revisa la URL base y la API antes de
+        operar.
+      </p>
+    }
+
+    <main #content id="content" class="content" tabindex="-1">
+      <router-outlet />
+    </main>
+    <p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
+  </div>
+</div>
