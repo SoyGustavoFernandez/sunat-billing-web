@@ -1,0 +1,66 @@
+# Rendered by the entrypoint of the nginx image, only variables defined in the environment are replaced
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Certificates travel as base64 inside JSON, the API accepts 128 KB for them
+    client_max_body_size 1m;
+
+    # Redirects stay relative so they survive port mappings and outer proxies
+    absolute_redirect off;
+
+    include /etc/nginx/conf.d/security-headers.inc;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Health of this container, it does not depend on the API
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # The API is resolved on each request, so the container starts even when there is no API
+    location ^~ /api/ {
+        include /etc/nginx/conf.d/api-proxy.inc;
+    }
+
+    location = /health {
+        include /etc/nginx/conf.d/api-proxy.inc;
+    }
+
+    location ^~ /health/ {
+        include /etc/nginx/conf.d/api-proxy.inc;
+    }
+
+    # Never cached: it names the current bundles and carries the nonce of this request
+    location = /index.html {
+        sub_filter_once off;
+        sub_filter "CSP_NONCE_PLACEHOLDER" "$request_id";
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    # Bundles carry a content hash in their name
+    location ~ "-[A-Za-z0-9_-]{8}\.(js|css)$" {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    # A missing file must stay a 404 instead of returning the application
+    location ~* \.(js|css|map|json|ico|png|jpg|svg|woff2?|txt)$ {
+        try_files $uri =404;
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/conf.d/security-headers.inc;
+    }
+
+    # Single page application fallback
+    location / {
+        try_files $uri /index.html;
+    }
+}

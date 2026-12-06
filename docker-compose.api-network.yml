@@ -1,0 +1,13 @@
+# Add on top of docker-compose.yml to join the network of the API compose project, which must be running
+services:
+  web:
+    environment:
+      API_UPSTREAM: '${API_NETWORK_UPSTREAM:-http://api:8080}'
+    networks:
+      - default
+      - api
+
+networks:
+  api:
+    external: true
+    name: '${API_NETWORK:-sunat-billing_default}'

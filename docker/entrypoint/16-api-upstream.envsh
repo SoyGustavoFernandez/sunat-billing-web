@@ -1,0 +1,19 @@
+#!/bin/sh
+# Sourced before the templates are rendered: API_UPSTREAM must be a bare origin or the container stops
+# A proxy_pass with a path would send every request to that path, so only trailing slashes are forgiven
+
+if [ -n "${API_UPSTREAM:-}" ]; then
+    while [ "${API_UPSTREAM%/}" != "$API_UPSTREAM" ]; do
+        API_UPSTREAM=${API_UPSTREAM%/}
+    done
+
+    # One line shaped as scheme://host[:port], which also keeps quotes out of the nginx configuration
+    if [ "$(printf '%s' "$API_UPSTREAM" | wc -l)" -ne 0 ] ||
+        ! printf '%s\n' "$API_UPSTREAM" |
+        grep -Eqx 'https?://([A-Za-z0-9_.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?'; then
+        echo >&2 "16-api-upstream: API_UPSTREAM debe ser http(s)://host[:puerto], sin ruta, consulta ni credenciales"
+        exit 1
+    fi
+
+    export API_UPSTREAM
+fi
