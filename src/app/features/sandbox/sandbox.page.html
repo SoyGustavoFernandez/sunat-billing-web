@@ -1,0 +1,325 @@
+<header class="page-header">
+  <h1 class="page-header__title">Emisor Sandbox</h1>
+</header>
+
+@if (!available()) {
+  <div class="alert alert--info" role="status">
+    <strong>El emisor de pruebas está deshabilitado.</strong>
+    @if (system(); as info) {
+      @if (info.environment === 'PROD') {
+        La API no apunta a SUNAT Beta (entorno PROD): lo que se emita aquí tendría efectos reales,
+        así que no se permite.
+      } @else {
+        La API informa que el emisor de pruebas no está habilitado.
+      }
+    } @else {
+      No pude confirmar el entorno de SUNAT de esta API. Ante la duda, no se emite.
+    }
+  </div>
+} @else {
+  <div class="stack">
+    <p class="alert alert--warning">
+      Son comprobantes normales de la empresa elegida: consumen correlativos, disparan sus webhooks
+      y aparecen en sus consultas. Usa series reservadas para pruebas.
+    </p>
+    <p class="text-muted">
+      externalId de este intento: <span class="mono wrap-anywhere">{{ issuer.externalId() }}</span>.
+      Si algo falla, reintenta sin cambiar nada: no se emitirá dos veces.
+    </p>
+
+    @if (issuer.result(); as result) {
+      <section class="card" aria-labelledby="result-title" role="status">
+        <h2 class="card__title" id="result-title">Resultado</h2>
+        <p>{{ outcomeTexts[result.outcome] }}</p>
+        <dl class="facts">
+          <dt>Número</dt>
+          <dd>
+            <a [routerLink]="['/documents', result.document.id]">
+              Ver comprobante {{ result.document.fullNumber }}
+            </a>
+          </dd>
+          <dt>Estado</dt>
+          <dd><app-document-status [status]="result.document.status" /></dd>
+          <dt>Total</dt>
+          <dd>{{ result.document.currency }} {{ result.document.totals.totalAmount | amount }}</dd>
+          @if (result.document.sunat; as answer) {
+            <dt>SUNAT</dt>
+            <dd>{{ answer.responseCode }} {{ answer.description }}</dd>
+          }
+          @if (result.document.error; as problem) {
+            <dt>Error</dt>
+            <dd class="text-critical">{{ problem.code }}: {{ problem.message }}</dd>
+          }
+        </dl>
+        @for (warning of result.document.warnings ?? []; track $index) {
+          <p class="alert alert--warning">{{ warning.code }}: {{ warning.message }}</p>
+        }
+        <button type="button" class="btn btn--primary" (click)="prepareAnother()">
+          Preparar otro comprobante
+        </button>
+      </section>
+    }
+
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <!-- Locked while an answer is pending or unknown: a retry must send the very same content -->
+      <fieldset class="form-lock stack" [disabled]="locked()">
+        <fieldset class="fieldset">
+          <legend>Comprobante</legend>
+          <div class="field-grid">
+            <div class="field">
+              <app-tenant-select
+                placeholder="Elige una empresa"
+                [activeOnly]="true"
+                [value]="tenantId()"
+                [invalid]="submitted() && !tenantId()"
+                (valueChange)="tenantId.set($event)"
+              />
+              @if (submitted() && !tenantId()) {
+                <span class="field__error">Elige la empresa emisora.</span>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="kind">Tipo</label>
+              <select class="select" id="kind" formControlName="kind">
+                <option value="03">Boleta</option>
+                <option value="01">Factura</option>
+                <option value="07">Nota de crédito</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="sandboxSeries">Serie</label>
+              <input
+                class="input mono"
+                id="sandboxSeries"
+                formControlName="series"
+                maxlength="4"
+                [attr.aria-invalid]="!!error('series')"
+                aria-describedby="sandboxSeries-hint sandboxSeries-error"
+              />
+              <span class="field__hint" id="sandboxSeries-hint">
+                BQA1 y FQA1 son las reservadas para QA. Boletas empiezan con B y facturas con F.
+              </span>
+              <span class="field__error" id="sandboxSeries-error">{{ error('series') }}</span>
+            </div>
+            <div class="field">
+              <label class="field__label" for="issueDate">Fecha de emisión (Lima)</label>
+              <input
+                class="input"
+                id="issueDate"
+                type="date"
+                formControlName="issueDate"
+                [attr.aria-invalid]="!!error('issueDate')"
+                aria-describedby="issueDate-error"
+              />
+              <span class="field__error" id="issueDate-error">{{ error('issueDate') }}</span>
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" formControlName="pricesIncludeIgv" />
+            Los precios incluyen IGV
+          </label>
+        </fieldset>
+
+        @if (kind === '07') {
+          <fieldset class="fieldset">
+            <legend>Comprobante afectado</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="affectedType">Tipo afectado</label>
+                <select class="select" id="affectedType" formControlName="affectedType">
+                  <option value="01">Factura</option>
+                  <option value="03">Boleta</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="affectedSeries">Serie afectada</label>
+                <input
+                  class="input mono"
+                  id="affectedSeries"
+                  formControlName="affectedSeries"
+                  maxlength="4"
+                  [attr.aria-invalid]="!!error('affectedSeries')"
+                  aria-describedby="affectedSeries-error"
+                />
+                <span class="field__error" id="affectedSeries-error">
+                  {{ error('affectedSeries') }}
+                </span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="affectedNumber">Número afectado</label>
+                <input
+                  class="input mono"
+                  id="affectedNumber"
+                  formControlName="affectedNumber"
+                  inputmode="numeric"
+                  [attr.aria-invalid]="!!error('affectedNumber')"
+                  aria-describedby="affectedNumber-error"
+                />
+                <span class="field__error" id="affectedNumber-error">
+                  {{ error('affectedNumber') }}
+                </span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="reasonCode">Motivo</label>
+                <select class="select" id="reasonCode" formControlName="reasonCode">
+                  @for (reason of reasons; track reason.code) {
+                    <option [value]="reason.code">{{ reason.code }} · {{ reason.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="reason">Sustento</label>
+                <input
+                  class="input"
+                  id="reason"
+                  formControlName="reason"
+                  maxlength="255"
+                  [attr.aria-invalid]="!!error('reason')"
+                  aria-describedby="reason-error"
+                />
+                <span class="field__error" id="reason-error">{{ error('reason') }}</span>
+              </div>
+            </div>
+          </fieldset>
+        } @else {
+          <fieldset class="fieldset">
+            <legend>Cliente</legend>
+            <div class="field-grid">
+              @if (kind === '03') {
+                <div class="field">
+                  <label class="field__label" for="customerType">Identificación</label>
+                  <select class="select" id="customerType" formControlName="customerType">
+                    <option value="">Sin identificar</option>
+                    <option value="1">DNI</option>
+                    <option value="6">RUC</option>
+                  </select>
+                </div>
+              }
+              @if (kind === '01' || form.controls.customerType.value) {
+                <div class="field">
+                  <label class="field__label" for="customerNumber">
+                    {{ kind === '01' ? 'RUC del cliente' : 'Número de documento' }}
+                  </label>
+                  <input
+                    class="input mono"
+                    id="customerNumber"
+                    formControlName="customerNumber"
+                    maxlength="11"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    [attr.aria-invalid]="!!error('customerNumber')"
+                    aria-describedby="customerNumber-error"
+                  />
+                  <span class="field__error" id="customerNumber-error">
+                    {{ error('customerNumber') }}
+                  </span>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="customerName">Nombre o razón social</label>
+                  <input
+                    class="input"
+                    id="customerName"
+                    formControlName="customerName"
+                    maxlength="200"
+                    autocomplete="off"
+                    [attr.aria-invalid]="!!error('customerName')"
+                    aria-describedby="customerName-error"
+                  />
+                  <span class="field__error" id="customerName-error">
+                    {{ error('customerName') }}
+                  </span>
+                </div>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <fieldset class="fieldset" formArrayName="lines">
+          <legend>Líneas</legend>
+          @for (line of lines.controls; track line; let index = $index) {
+            <div class="field-grid" [formGroupName]="index">
+              <div class="field">
+                <label class="field__label" [for]="'description' + index">Descripción</label>
+                <input
+                  class="input"
+                  [id]="'description' + index"
+                  formControlName="description"
+                  maxlength="500"
+                  [attr.aria-invalid]="!!error('lines.' + index + '.description')"
+                />
+                <span class="field__error">{{ error('lines.' + index + '.description') }}</span>
+              </div>
+              <div class="field">
+                <label class="field__label" [for]="'quantity' + index">Cantidad</label>
+                <input
+                  class="input mono"
+                  [id]="'quantity' + index"
+                  formControlName="quantity"
+                  inputmode="decimal"
+                  [attr.aria-invalid]="!!error('lines.' + index + '.quantity')"
+                />
+                <span class="field__error">{{ error('lines.' + index + '.quantity') }}</span>
+              </div>
+              <div class="field">
+                <label class="field__label" [for]="'unitPrice' + index">Precio unitario</label>
+                <input
+                  class="input mono"
+                  [id]="'unitPrice' + index"
+                  formControlName="unitPrice"
+                  inputmode="decimal"
+                  [attr.aria-invalid]="!!error('lines.' + index + '.unitPrice')"
+                />
+                <span class="field__error">{{ error('lines.' + index + '.unitPrice') }}</span>
+              </div>
+              <div class="field">
+                <span class="field__label" aria-hidden="true">&nbsp;</span>
+                <button
+                  type="button"
+                  class="btn"
+                  [disabled]="lines.length === 1"
+                  [attr.aria-label]="'Quitar línea ' + (index + 1)"
+                  (click)="removeLine(index)"
+                >
+                  Quitar línea
+                </button>
+              </div>
+            </div>
+          }
+          <button type="button" class="btn btn--sm" (click)="addLine()">Agregar línea</button>
+        </fieldset>
+      </fieldset>
+
+      <div aria-live="assertive">
+        @if (issuer.error(); as failure) {
+          <div class="alert alert--critical">
+            {{ failure.message }}
+            @if (unknownOutcome()) {
+              <span class="state__detail">
+                No sé si se llegó a emitir. El formulario está bloqueado: reintentar envía el mismo
+                contenido y el mismo externalId. Para cambiar algo, prepara otro comprobante.
+              </span>
+            }
+            @for (message of extraErrors(); track message) {
+              <span class="state__detail">{{ message }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="cluster">
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="issuer.busy() || issuer.result() !== null"
+        >
+          {{ issuer.busy() ? 'Emitiendo…' : issuer.error() ? 'Reintentar emisión' : 'Emitir' }}
+        </button>
+        @if (issuer.error()) {
+          <button type="button" class="btn" (click)="prepareAnother()">
+            Preparar otro comprobante
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+}
