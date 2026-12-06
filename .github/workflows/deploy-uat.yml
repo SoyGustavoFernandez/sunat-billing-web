@@ -1,0 +1,75 @@
+name: Deploy UAT
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-sofia-uat
+  APP_NAME: ca-sofia-sunat-web
+
+jobs:
+  publish:
+    name: Build and push the portal image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ghcr.io/soygustavofernandez/sunat-billing-web:uat
+            ghcr.io/soygustavofernandez/sunat-billing-web:${{ github.sha }}
+          cache-from: type=gha,scope=sunat-billing-web
+          cache-to: type=gha,mode=max,scope=sunat-billing-web
+
+  deploy:
+    name: Deploy to UAT
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-uat
+      cancel-in-progress: false
+    steps:
+      - name: Log in to Azure
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Container Apps extension
+        run: az extension add --name containerapp --yes --only-show-errors
+
+      - name: Deploy sunat-billing-web
+        run: az containerapp update --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --image "ghcr.io/soygustavofernandez/sunat-billing-web:${{ github.sha }}" --output none
+
+      - name: Check health
+        run: |
+          fqdn=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --query properties.configuration.ingress.fqdn --output tsv)
+          curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "https://$fqdn/healthz"
