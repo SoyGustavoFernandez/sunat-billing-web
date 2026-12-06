@@ -1,0 +1,66 @@
+# Manual on purpose: the stack is built from the private API repository, which the regular CI cannot read
+name: E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_repository:
+        description: 'API repository in owner/name form'
+        required: true
+        type: string
+      api_ref:
+        description: 'Branch, tag or commit of the API'
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: '0'
+  NG_CLI_ANALYTICS: 'false'
+  SUNAT_API_REPO: ${{ github.workspace }}/sunat-billing-api
+
+jobs:
+  e2e:
+    name: Live stack against SUNAT Beta
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Needs a secret named API_REPO_TOKEN with read access to the API repository
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.api_repository }}
+          ref: ${{ inputs.api_ref }}
+          token: ${{ secrets.API_REPO_TOKEN }}
+          path: sunat-billing-api
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the suite and remove the stack
+        run: npm run e2e:all
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: e2e/.artifacts
+          if-no-files-found: ignore
+          # Failure traces and screenshots may hold the ephemeral API key, so they are kept briefly
+          retention-days: 3

@@ -77,6 +77,9 @@ jobs:
       - name: Unit tests
         run: npm test -- --watch=false
 
+      - name: Unit tests of the E2E helpers
+        run: npm run test:e2e-lib
+
       - name: Production build
         run: npm run build
 
