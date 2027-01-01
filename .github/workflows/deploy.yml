@@ -1,19 +1,23 @@
-name: Deploy UAT
+name: Deploy
 
+# A push to qa deploys to QA and a push to main deploys to production
 on:
   push:
-    branches: [main]
+    branches: [main, qa]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  RESOURCE_GROUP: rg-sofia-uat
-  APP_NAME: ca-sofia-sunat-web
+  # QA keeps the resources created as UAT
+  RESOURCE_GROUP: ${{ github.ref_name == 'main' && 'rg-sunat-prod' || 'rg-sofia-uat' }}
+  APP_NAME: ${{ github.ref_name == 'main' && 'ca-sunat-web-prod' || 'ca-sofia-sunat-web' }}
 
 jobs:
   publish:
+    # Only these two branches have an environment, also when the run is started by hand
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa'
     name: Build and push the portal image
     runs-on: ubuntu-latest
     permissions:
@@ -40,20 +44,23 @@ jobs:
           file: Dockerfile
           push: true
           tags: |
-            ghcr.io/soygustavofernandez/sunat-billing-web:uat
+            ghcr.io/soygustavofernandez/sunat-billing-web:${{ github.ref_name == 'main' && 'production' || 'qa' }}
             ghcr.io/soygustavofernandez/sunat-billing-web:${{ github.sha }}
           cache-from: type=gha,scope=sunat-billing-web
           cache-to: type=gha,mode=max,scope=sunat-billing-web
 
   deploy:
-    name: Deploy to UAT
+    name: Deploy to ${{ github.ref_name == 'main' && 'production' || 'QA' }}
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'qa' }}
+      url: ${{ github.ref_name == 'main' && 'https://facturacion.kompila.pe' || 'https://facturacionqa.kompila.pe' }}
     needs: [publish]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     concurrency:
-      group: deploy-uat
+      group: deploy-${{ github.ref_name }}
       cancel-in-progress: false
     steps:
       - name: Log in to Azure
