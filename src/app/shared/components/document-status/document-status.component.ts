@@ -16,6 +16,11 @@ export class DocumentStatusComponent {
   );
   protected readonly label = computed(() => {
     const label = DOCUMENT_STATUS_LABELS[this.status()];
-    return this.observed() ? `${label} con observaciones` : label;
+    if (!this.observed()) {
+      return label;
+    }
+
+    // Only an accepted document is usually observed, its remarks matter more than the acceptance
+    return this.status() === 'Accepted' ? 'Con observaciones' : `${label} con observaciones`;
   });
 }

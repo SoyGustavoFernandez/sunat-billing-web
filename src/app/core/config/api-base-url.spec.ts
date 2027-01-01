@@ -1,4 +1,4 @@
-import { normalizeApiBaseUrl } from './api-base-url';
+import { canChooseApi, normalizeApiBaseUrl } from './api-base-url';
 
 describe('normalizeApiBaseUrl', () => {
   it.each([
@@ -27,5 +27,16 @@ describe('normalizeApiBaseUrl', () => {
     'https://',
   ])('normalizeApiBaseUrl_UnsafeValue_ReturnsNull "%s"', (input) => {
     expect(normalizeApiBaseUrl(input)).toBeNull();
+  });
+});
+
+describe('canChooseApi', () => {
+  it.each([
+    ['localhost', true],
+    ['127.0.0.1', true],
+    ['facturacionqa.example.test', false],
+    ['localhost.example.test', false],
+  ])('canChooseApi_Host_OnlyOnALocalPortal %s', (host, expected) => {
+    expect(canChooseApi(host)).toBe(expected);
   });
 });

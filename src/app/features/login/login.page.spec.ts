@@ -40,6 +40,23 @@ describe('LoginPage', () => {
     await fixture.whenStable();
   }
 
+  it('render_LocalPortal_OffersTheApiAddress', () => {
+    expect(host.querySelector('#apiBaseUrl')).not.toBeNull();
+  });
+
+  it('reveal_Pressed_ShowsTheKeyUntilItIsSubmitted', async () => {
+    const reveal = host.querySelector<HTMLButtonElement>('button[aria-label="Mostrar la clave"]');
+
+    reveal?.click();
+    await fixture.whenStable();
+    const shown = input('platformKey').type;
+    await submit(FAKE_KEY);
+    http.expectOne(SYSTEM_URL);
+
+    expect(shown).toBe('text');
+    expect(input('platformKey').type).toBe('password');
+  });
+
   it('render_KeyField_IsAPasswordWithoutAutocomplete', () => {
     expect(input('platformKey').type).toBe('password');
     expect(input('platformKey').autocomplete).toBe('off');

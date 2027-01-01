@@ -3,6 +3,15 @@ import { SUNAT_REJECTION_CODE, env, expect, seeded, signIn, test } from '../fixt
 const allDocuments = [...seeded.active.documents, ...seeded.rejecting.documents];
 const rows = (page) => page.locator('.table-wrap tbody tr');
 
+async function openFilters(page, name = 'Más filtros') {
+  await page.getByRole('button', { name }).click();
+}
+
+async function search(page, text) {
+  await page.locator('#search').fill(text);
+  await page.getByRole('button', { name: 'Buscar' }).click();
+}
+
 async function filter(page) {
   await page.getByRole('button', { name: 'Filtrar' }).click();
 }
@@ -25,6 +34,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Filter_ByType_ShowsOnlyThatType', async ({ page }) => {
+    await openFilters(page);
     await page.locator('#documentType').selectOption('03');
     await filter(page);
 
@@ -40,7 +50,6 @@ test.describe('Explorador de comprobantes', () => {
     await page
       .getByLabel('Empresa')
       .selectOption({ label: `${seeded.rejecting.legalName} · ${seeded.rejecting.ruc}` });
-    await filter(page);
 
     await expect(page).toHaveURL(new RegExp(`tenantId=${seeded.rejecting.id}`));
     await expect(rows(page)).toHaveCount(seeded.rejecting.documents.length);
@@ -50,8 +59,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Filter_ByRejectedStatus_ShowsTheRejectedInvoiceWithItsSunatCode', async ({ page }) => {
-    await page.locator('#status').selectOption('Rejected');
-    await filter(page);
+    await page.getByRole('button', { name: 'Rechazados' }).click();
 
     await expect(page).toHaveURL(/status=Rejected/);
     await expect(rows(page)).toHaveCount(1);
@@ -60,6 +68,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Filter_BySeriesAndNumber_FindsTheBoleta', async ({ page }) => {
+    await openFilters(page);
     await page.locator('#series').fill('b001');
     await page.locator('#number').fill('1');
     await filter(page);
@@ -70,6 +79,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Filter_ByDateRangeOfToday_ShowsEverySeededDocument', async ({ page }) => {
+    await openFilters(page, 'Fechas');
     await page.locator('#fromDate').fill(env.manifest.today);
     await page.locator('#toDate').fill(env.manifest.today);
     await filter(page);
@@ -79,8 +89,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Search_ByExternalId_FindsOneAndClearRestoresTheList', async ({ page }) => {
-    await page.locator('#search').fill('e2e-alfa-factura-2');
-    await filter(page);
+    await search(page, 'e2e-alfa-factura-2');
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText(seeded.active.legalName);
 
@@ -89,8 +98,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Search_UnknownText_ShowsTheEmptyState', async ({ page }) => {
-    await page.locator('#search').fill('no-existe-e2e-zzz');
-    await filter(page);
+    await search(page, 'no-existe-e2e-zzz');
 
     await expect(page.getByText('No encontré comprobantes con esos filtros.')).toBeVisible();
   });
@@ -102,6 +110,7 @@ test.describe('Explorador de comprobantes', () => {
   });
 
   test('Open_FromTheList_ShowsTheDocumentDetail', async ({ page }) => {
+    await openFilters(page);
     await page.locator('#series').fill('b001');
     await filter(page);
     await rows(page).first().getByRole('link', { name: 'B001-1' }).click();

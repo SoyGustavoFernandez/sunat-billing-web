@@ -1,5 +1,5 @@
 <header class="page-header">
-  <h1 class="page-header__title">Salud del sistema</h1>
+  <h1 class="page-header__title">Estado del sistema</h1>
   <button type="button" class="btn btn--primary" [disabled]="system.loading()" (click)="refresh()">
     Comprobar de nuevo
   </button>
@@ -36,7 +36,7 @@
         <dt>Entorno SUNAT</dt>
         <dd>
           <span
-            class="badge"
+            class="badge badge--plain"
             [class.badge--warning]="info.environment === 'BETA'"
             [class.badge--critical]="info.environment === 'PROD'"
           >

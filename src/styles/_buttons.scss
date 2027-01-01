@@ -4,22 +4,27 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
-  padding: var(--space-1) var(--space-4);
+  min-height: 2.5rem;
+  padding: var(--space-1) 0.875rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
 
   &:hover:not(:disabled) {
     background: var(--color-surface-alt);
   }
 
   &:disabled {
-    border-style: dashed;
+    border-color: var(--color-border);
+    background: var(--color-surface-alt);
     color: var(--color-text-muted);
     cursor: not-allowed;
   }
@@ -37,7 +42,7 @@
 }
 
 .btn--danger:not(:disabled) {
-  border-color: var(--color-critical-text);
+  border-color: var(--color-critical-border);
   color: var(--color-critical-text);
 
   &:hover {
@@ -46,7 +51,29 @@
 }
 
 .btn--sm {
-  min-height: 1.75rem;
-  padding: 0 var(--space-2);
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
+}
+
+// Square button that only holds an icon, it needs an aria-label
+.btn--icon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.btn--quiet {
+  border-color: transparent;
+  background: none;
+}
+
+// A control that is open or holds an active filter
+.btn[aria-expanded='true']:not(.btn--quiet, .btn--sm),
+.btn--on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
 }

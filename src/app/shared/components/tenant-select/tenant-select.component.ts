@@ -19,7 +19,9 @@ let nextId = 0;
   selector: 'app-tenant-select',
   template: `
     <div class="field">
-      <label class="field__label" [for]="selectId">{{ label() }}</label>
+      <label class="field__label" [class.visually-hidden]="labelHidden()" [for]="selectId">{{
+        label()
+      }}</label>
       <select
         class="select"
         [id]="selectId"
@@ -54,6 +56,8 @@ export class TenantSelectComponent implements OnInit {
 
   readonly value = input('');
   readonly label = input('Empresa');
+  // For toolbars, where the placeholder already says what the list is about
+  readonly labelHidden = input(false);
   readonly placeholder = input('Todas las empresas');
   readonly activeOnly = input(false);
   readonly invalid = input(false);

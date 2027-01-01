@@ -1,9 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { guestGuard } from './core/auth/guest.guard';
+import { APP_NAME } from './shared/brand/app-name';
 import { leaveGuard } from './shared/routing/leave.guard';
-
-const APP_NAME = 'Facturación SUNAT';
 
 // The health screen is not at /health because that path is proxied to the API
 export const routes: Routes = [
@@ -22,7 +21,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        title: `Dashboard · ${APP_NAME}`,
+        title: `Inicio · ${APP_NAME}`,
         loadComponent: () =>
           import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },
@@ -71,12 +70,12 @@ export const routes: Routes = [
       },
       {
         path: 'service-health',
-        title: `Salud del sistema · ${APP_NAME}`,
+        title: `Estado del sistema · ${APP_NAME}`,
         loadComponent: () => import('./features/health/health.page').then((m) => m.HealthPage),
       },
       {
         path: 'sandbox',
-        title: `Emisor Sandbox · ${APP_NAME}`,
+        title: `Emisor de pruebas · ${APP_NAME}`,
         loadComponent: () => import('./features/sandbox/sandbox.page').then((m) => m.SandboxPage),
       },
       {

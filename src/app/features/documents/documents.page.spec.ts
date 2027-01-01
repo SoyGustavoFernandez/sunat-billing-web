@@ -203,6 +203,60 @@ describe('DocumentsPage', () => {
     expect(last?.request.params.has('search')).toBe(false);
   });
 
+  function button(text: string): HTMLButtonElement | undefined {
+    return [...(harness.routeNativeElement?.querySelectorAll('button') ?? [])].find((candidate) =>
+      candidate.textContent.trim().startsWith(text),
+    );
+  }
+
+  it('statusTab_Pressed_FiltersAtOnceAndKeepsTheOtherFilters', async () => {
+    await open('/documents?series=F001');
+
+    button('Rechazados')?.click();
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe(
+      '/documents?status=Rejected&series=F001&page=1&pageSize=20',
+    );
+    expect(button('Rechazados')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Todos')?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('filterButtons_ActiveFilters_TellHowManyAreHidden', async () => {
+    await open('/documents?fromDate=2027-01-01&status=Queued&series=F001');
+
+    expect(button('Fechas')?.textContent).toContain('(1)');
+    expect(button('Más filtros')?.textContent).toContain('(2)');
+    expect(button('Limpiar')).toBeDefined();
+  });
+
+  it('load_RejectedDocument_ShowsTheCodeOfSunatAndTheSymbolOfTheCurrency', async () => {
+    await open('/documents');
+    const item = {
+      id: 'aaaaaaaa-0000-4000-8000-000000000001',
+      fullNumber: 'F001-1',
+      documentType: '01',
+      issueDate: '2027-01-01',
+      currency: 'PEN',
+      customerDocType: '6',
+      status: 'Rejected',
+      observed: false,
+      sunatCode: '2335',
+      errorCategory: null,
+      igvAmount: 18,
+      totalAmount: 118,
+    };
+
+    requests().forEach((request) => {
+      request.flush({ ...EMPTY_PAGE, items: [item], total: 1 });
+    });
+    await settle();
+
+    const row = harness.routeNativeElement?.querySelector('tbody tr')?.textContent;
+    expect(row).toContain('Código 2335');
+    expect(row).toContain('S/ 118.00');
+  });
+
   it('load_NoResults_ShowsTheEmptyState', async () => {
     await open('/documents');
 

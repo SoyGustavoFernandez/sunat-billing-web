@@ -61,7 +61,7 @@ Abre `http://localhost:4200`. El servidor de desarrollo reenvía `/api` y `/heal
 
 ## Acceso y seguridad
 
-La pantalla de acceso pide la **clave de plataforma** de la API y, si quieres, su URL base.
+La pantalla de acceso pide la **clave de plataforma** de la API. En desarrollo (`localhost`) también deja elegir la URL base; un portal publicado usa siempre la API de su propio servidor.
 
 - La clave da acceso a todas las empresas. Se guarda **solo en `sessionStorage`** (se pierde al cerrar la pestaña): nunca en el código, en `localStorage`, en una URL ni en los logs.
 - Antes de entrar se comprueba contra `GET /api/v1/admin/system`.
@@ -174,7 +174,7 @@ Red `sunat-e2e_default`, volumen `sunat-e2e_sunat_sql_data` e imágenes `sunat-e
 
 ### Qué cubre
 
-Acceso (clave correcta, clave rechazada, otro origen por CORS, cierre de sesión), Dashboard con indicadores reales, empresas (listado, alta desde el formulario con un `.pfx` temporal, API Key mostrada una sola vez, rotación con confirmación), explorador de comprobantes con filtros, detalle con historial de envíos, visor PDF en A4, ticket 80 mm y ticket 58 mm, descarga de XML y CDR, bajas, webhooks con entregas y payload, salud del sistema y emisor sandbox. Cada prueba falla ante cualquier `console.error`, error de página o respuesta HTTP de 400 o más que no haya declarado como esperada.
+Acceso (clave correcta, clave rechazada, otro origen por CORS, cierre de sesión), inicio con indicadores reales, empresas (listado, alta desde el formulario con un `.pfx` temporal, API Key mostrada una sola vez, rotación con confirmación), explorador de comprobantes con filtros, detalle con historial de envíos, visor PDF en A4, ticket 80 mm y ticket 58 mm, descarga de XML y CDR, bajas, webhooks con entregas y payload, estado del sistema y emisor de pruebas. Cada prueba falla ante cualquier `console.error`, error de página o respuesta HTTP de 400 o más que no haya declarado como esperada.
 
 Limitaciones del ambiente Beta:
 

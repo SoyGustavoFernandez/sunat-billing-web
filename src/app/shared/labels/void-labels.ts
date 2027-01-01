@@ -33,6 +33,6 @@ export const VOID_STATUS_BADGES: Readonly<Record<VoidStatus, string>> = {
   AwaitingTicket: 'badge--info',
   Accepted: 'badge--success',
   Rejected: 'badge--critical',
-  Error: 'badge--critical',
+  Error: 'badge--danger',
   NeedsReview: 'badge--warning',
 };

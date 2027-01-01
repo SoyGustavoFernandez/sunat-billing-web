@@ -9,23 +9,19 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { AdminDocumentsApi } from '../../core/api/admin-documents.api';
-import { DocumentListItem } from '../../core/api/models/document.model';
+import { DocumentListItem, DocumentStatusFilter } from '../../core/api/models/document.model';
 import { Page } from '../../core/api/models/page.model';
-import { DocumentStatusComponent } from '../../shared/components/document-status/document-status.component';
+import { DocumentTableComponent } from '../../shared/components/document-table/document-table.component';
 import { LoadStateComponent } from '../../shared/components/load-state/load-state.component';
 import { PagerComponent } from '../../shared/components/pager/pager.component';
 import { TenantSelectComponent } from '../../shared/components/tenant-select/tenant-select.component';
-import { AmountPipe } from '../../shared/format/amount.pipe';
-import { CalendarDatePipe } from '../../shared/format/calendar-date.pipe';
-import { LimaDateTimePipe } from '../../shared/format/lima-date-time.pipe';
 import {
   DOCUMENT_STATUS_FILTERS,
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_TYPES,
   DOCUMENT_TYPE_LABELS,
-  customerDocumentLabel,
 } from '../../shared/labels/document-labels';
 import { filterFingerprint, mapFingerprint } from '../../shared/routing/filter-fingerprint';
 import { FilterMemory } from '../../shared/services/filter-memory.service';
@@ -42,20 +38,29 @@ interface TextFilters {
   readonly search: string;
 }
 
+type FilterPanel = 'dates' | 'more';
+
+// The statuses people look for every day, the others stay in the full filter
+const STATUS_TABS: readonly { value: DocumentStatusFilter | ''; label: string }[] = [
+  { value: '', label: 'Todos' },
+  { value: 'Accepted', label: 'Aceptados' },
+  { value: 'Observed', label: 'Observados' },
+  { value: 'Rejected', label: 'Rechazados' },
+  { value: 'Error', label: 'Con error' },
+  { value: 'Voided', label: 'Anulados' },
+];
+
 @Component({
   selector: 'app-documents-page',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
-    AmountPipe,
-    CalendarDatePipe,
-    LimaDateTimePipe,
-    DocumentStatusComponent,
+    DocumentTableComponent,
     LoadStateComponent,
     PagerComponent,
     TenantSelectComponent,
   ],
   templateUrl: './documents.page.html',
+  styleUrl: './documents.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentsPage {
@@ -68,7 +73,7 @@ export class DocumentsPage {
   protected readonly typeLabels = DOCUMENT_TYPE_LABELS;
   protected readonly statuses = DOCUMENT_STATUS_FILTERS;
   protected readonly statusLabels = DOCUMENT_STATUS_LABELS;
-  protected readonly customerLabel = customerDocumentLabel;
+  protected readonly statusTabs = STATUS_TABS;
 
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
   protected readonly query = computed(() => readDocumentQuery(this.params()));
@@ -92,6 +97,22 @@ export class DocumentsPage {
     search: ['', Validators.maxLength(100)],
   });
   protected readonly tenantId = signal('');
+  protected readonly panel = signal<FilterPanel | null>(null);
+  protected readonly dateCount = computed(
+    () => [this.query().fromDate, this.query().toDate].filter(Boolean).length,
+  );
+  // A status with its own tab is already visible there
+  protected readonly moreCount = computed(() => {
+    const { documentType, status, series, number } = this.query();
+    const hiddenStatus = STATUS_TABS.some((tab) => tab.value === status) ? undefined : status;
+    return [documentType, hiddenStatus, series, number, this.text().customerDoc].filter(Boolean)
+      .length;
+  });
+  protected readonly filtered = computed(
+    () =>
+      this.dateCount() + this.moreCount() > 0 ||
+      [this.query().tenantId, this.query().status, this.text().search].some(Boolean),
+  );
 
   constructor() {
     effect(() => {
@@ -125,13 +146,24 @@ export class DocumentsPage {
   protected pickTenant(tenantId: string): void {
     this.tenantId.set(tenantId);
     this.form.controls.tenantId.setValue(tenantId);
+    this.submit(this.panel());
   }
 
-  protected submit(): void {
+  protected pickStatus(status: DocumentStatusFilter | ''): void {
+    this.form.controls.status.setValue(status);
+    this.submit();
+  }
+
+  protected togglePanel(panel: FilterPanel): void {
+    this.panel.update((current) => (current === panel ? null : panel));
+  }
+
+  protected submit(panelAfter: FilterPanel | null = null): void {
     const { customerDoc, search, ...filters } = this.form.getRawValue();
     const problem = documentFilterProblem(filters);
     this.problem.set(problem);
     if (problem === '') {
+      this.panel.set(panelAfter);
       this.apply(filters, { customerDoc: customerDoc.trim(), search: search.trim() });
     }
   }
@@ -140,6 +172,7 @@ export class DocumentsPage {
     this.form.reset();
     this.tenantId.set('');
     this.problem.set('');
+    this.panel.set(null);
     this.apply(this.form.getRawValue(), { customerDoc: '', search: '' });
   }
 

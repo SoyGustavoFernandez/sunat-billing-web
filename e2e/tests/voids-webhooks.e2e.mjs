@@ -14,7 +14,7 @@ async function goTo(page, linkName) {
 test.describe('Bajas y resúmenes', () => {
   test('Voids_SeededVoid_ListsTheBatchWithItsDocument', async ({ page }) => {
     expect(voidSeed?.batchId, 'The seed did not create the void batch').toBeTruthy();
-    await goTo(page, 'Bajas/Resúmenes');
+    await goTo(page, 'Bajas y resúmenes');
     await expect(page.getByRole('heading', { name: 'Bajas y resúmenes', level: 1 })).toBeVisible();
 
     const row = page.locator('.table-wrap tbody tr').filter({ hasText: seeded.active.legalName });
@@ -30,7 +30,7 @@ test.describe('Bajas y resúmenes', () => {
   });
 
   test('Voids_FilterByKind_ReportsEmptyForSummaries', async ({ page }) => {
-    await goTo(page, 'Bajas/Resúmenes');
+    await goTo(page, 'Bajas y resúmenes');
     await expect(page.getByRole('heading', { name: 'Bajas y resúmenes', level: 1 })).toBeVisible();
 
     await page.locator('#voidKind').selectOption('RC');

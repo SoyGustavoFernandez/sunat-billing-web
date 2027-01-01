@@ -1,0 +1,49 @@
+<div
+  class="table-wrap"
+  tabindex="0"
+  role="region"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-busy]="busy()"
+>
+  <!-- The roles are explicit because the narrow layout stops being a table for the browser -->
+  <table class="table documents" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Comprobante</th>
+        <th scope="col" role="columnheader">Empresa</th>
+        <th scope="col" role="columnheader">Cliente</th>
+        <th scope="col" role="columnheader">Emisión</th>
+        <th scope="col" role="columnheader">Estado en SUNAT</th>
+        <th scope="col" role="columnheader" class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      @for (item of items(); track item.id) {
+        <tr role="row">
+          <td role="cell" class="documents__number">
+            <a [routerLink]="['/documents', item.id]">{{ item.fullNumber }}</a>
+            <span class="table__note">{{ typeLabels[item.documentType] }}</span>
+          </td>
+          <td role="cell" class="documents__company">{{ item.tenantLegalName }}</td>
+          <td role="cell" class="documents__customer">
+            {{ item.customerName }}
+            <span class="table__note">
+              {{ customerLabel(item.customerDocType) }} {{ item.customerDocNumber }}
+            </span>
+          </td>
+          <td role="cell" class="documents__date">{{ item.issueDate | calendarDate }}</td>
+          <td role="cell" class="documents__status" [title]="item.sunatDescription ?? ''">
+            <app-document-status [status]="item.status" [observed]="item.observed" />
+            @if (reason(item); as text) {
+              <span class="table__note">{{ text }}</span>
+            }
+          </td>
+          <td role="cell" class="documents__total num">
+            <strong>{{ symbol(item.currency) }} {{ item.totalAmount | amount }}</strong>
+            <span class="table__note">IGV {{ item.igvAmount | amount }}</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

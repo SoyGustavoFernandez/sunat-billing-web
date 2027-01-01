@@ -1,44 +1,39 @@
 // Solid colours only, every text and background pair is verified by scripts/check-design.mjs
 :root {
   // Neutral surfaces and text
-  --color-bg: #f9f8fc;
+  --color-bg: #faf9fd;
   --color-surface: #ffffff;
-  --color-surface-alt: #efeef8;
-  --color-border: #d7d5ee;
-  --color-border-strong: #5e6595;
-  --color-text: #131a35;
-  --color-text-muted: #465172;
+  --color-surface-alt: #f4f3fa;
+  --color-border: #e4e2f1;
+  --color-border-strong: #8481ab;
+  --color-text: #17152f;
+  --color-text-muted: #555377;
 
   // Accent: identity of the product, never a status
   --color-accent: #4a3fb0;
   --color-accent-strong: #4a3fb0;
   --color-accent-hover: #382f84;
   --color-on-accent: #ffffff;
-  --color-accent-soft: #efeef8;
-  --color-accent-text: #382f84;
+  --color-accent-soft: #efeefa;
+  --color-accent-text: #4a3fb0;
 
   // Success: kept apart from the accent so a status never reads as a brand colour
-  --color-success: #08816d;
-  --color-success-strong: #06705e;
-  --color-on-success: #ffffff;
-  --color-success-soft: #e3f6f1;
-  --color-success-text: #06705e;
+  --color-success-soft: #e1f5ee;
+  --color-success-text: #07604f;
 
-  // Critical: solid red takes black text, red text on light backgrounds uses --color-critical-text
-  --color-critical: #ff0000;
-  --color-on-critical: #000000;
-  --color-focus-on-critical: #000000;
-  --color-critical-text: #a30000;
-  --color-critical-soft: #ffe6e6;
+  --color-critical-border: #d98080;
+  --color-critical-text: #9a1414;
+  --color-critical-soft: #fde8e8;
 
-  // Warning: solid amber takes dark text
-  --color-warning: #ffb000;
-  --color-on-warning: #111511;
-  --color-warning-text: #704600;
-  --color-warning-soft: #fff1cf;
+  --color-warning-border: #c99a2e;
+  --color-warning-text: #6b4500;
+  --color-warning-soft: #fdf0cf;
 
   --color-info-text: #0b4a8f;
-  --color-info-soft: #e3eefb;
+  --color-info-soft: #e4effb;
+
+  // Artwork of the access screen
+  --color-on-accent-muted: #e6e3ff;
 
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
@@ -46,7 +41,7 @@
   --font-size-sm: 0.8125rem;
   --font-size: 0.875rem;
   --font-size-lg: 1rem;
-  --font-size-xl: 1.375rem;
+  --font-size-xl: 1.625rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -55,7 +50,10 @@
   --space-5: 1.5rem;
   --space-6: 2.5rem;
 
-  --radius: 8px;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-lg: 12px;
+  --shadow-overlay: 0 16px 40px rgb(23 21 47 / 18%);
   --border: 1px solid var(--color-border);
-  --focus-ring: 3px solid var(--color-accent);
+  --focus-ring: 2px solid var(--color-accent);
 }

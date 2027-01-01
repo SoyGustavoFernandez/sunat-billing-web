@@ -15,7 +15,7 @@ function kpiValue(page, label) {
 test.describe('Dashboard', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible();
   });
 
   test('Kpis_SeededEnvironment_ShowRealCountsFromTheApi', async ({ page, request }) => {

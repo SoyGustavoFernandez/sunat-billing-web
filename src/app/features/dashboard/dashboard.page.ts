@@ -17,12 +17,10 @@ import { DocumentListItem } from '../../core/api/models/document.model';
 import { ApiError } from '../../core/errors/api-error';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { CertificateBadgeComponent } from '../../shared/components/certificate-badge/certificate-badge.component';
-import { DocumentStatusComponent } from '../../shared/components/document-status/document-status.component';
+import { DocumentTableComponent } from '../../shared/components/document-table/document-table.component';
 import { LoadStateComponent } from '../../shared/components/load-state/load-state.component';
-import { AmountPipe } from '../../shared/format/amount.pipe';
-import { CalendarDatePipe } from '../../shared/format/calendar-date.pipe';
 import { LimaDateTimePipe } from '../../shared/format/lima-date-time.pipe';
-import { DOCUMENT_TYPE_LABELS, ERROR_CATEGORY_LABELS } from '../../shared/labels/document-labels';
+import { ERROR_CATEGORY_LABELS } from '../../shared/labels/document-labels';
 import { asApiError } from '../../shared/state/as-api-error';
 import { autoRefreshTicks } from '../../shared/state/auto-refresh-ticks';
 import { DashboardData } from './dashboard-data';
@@ -34,11 +32,9 @@ export const REFRESH_OPTIONS: readonly number[] = [0, 30, 60];
   selector: 'app-dashboard-page',
   imports: [
     RouterLink,
-    AmountPipe,
-    CalendarDatePipe,
     LimaDateTimePipe,
     CertificateBadgeComponent,
-    DocumentStatusComponent,
+    DocumentTableComponent,
     LoadStateComponent,
   ],
   templateUrl: './dashboard.page.html',
@@ -52,7 +48,6 @@ export class DashboardPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly refreshOptions = REFRESH_OPTIONS;
-  protected readonly typeLabels = DOCUMENT_TYPE_LABELS;
   protected readonly categoryLabels = ERROR_CATEGORY_LABELS;
 
   protected readonly every = signal(0);

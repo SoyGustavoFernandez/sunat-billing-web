@@ -11,12 +11,22 @@ body {
   font-family: var(--font-sans);
   font-size: var(--font-size);
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 h1 {
@@ -37,11 +47,25 @@ p {
 
 a {
   color: var(--color-accent-text);
+  font-weight: 500;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 code,
 .mono {
   font-family: var(--font-mono);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 :focus-visible {
@@ -62,11 +86,16 @@ main[tabindex='-1']:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: 1.25rem;
 }
 
 .page-header__title {
   margin: 0;
+}
+
+.page-header__note {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
 }
 
 .stack {

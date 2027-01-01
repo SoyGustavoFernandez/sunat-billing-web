@@ -20,8 +20,8 @@ test.describe('Acceso', () => {
     await signIn(page);
 
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
-    await expect(page.locator('.topbar__session .badge', { hasText: 'SUNAT BETA' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible();
+    await expect(page.locator('.session__status .badge', { hasText: 'SUNAT BETA' })).toBeVisible();
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
     expect(page.url()).not.toContain(env.platformKey);
   });
@@ -31,7 +31,7 @@ test.describe('Acceso', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.locator('.kpi', { hasText: 'Empresas activas' })).toBeVisible();
-    await expect(page.locator('.topbar__api')).toContainText(new URL(env.apiUrl).host);
+    await expect(page.locator('.session__api')).toContainText(new URL(env.apiUrl).host);
   });
 
   test('SignOut_FromTheShell_ReturnsToLogin', async ({ page }) => {

@@ -1,46 +1,70 @@
-// Status labels: soft variants for tables, --critical and --warning are the loud solid ones
+// Status labels: soft colours and an icon, so that a status never depends on the colour alone
+@mixin icon($path) {
+  --badge-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E");
+
+  &::before {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    background: currentcolor;
+    content: '';
+    mask: var(--badge-icon) center / contain no-repeat;
+  }
+}
+
 .badge {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .badge--success {
-  border-color: var(--color-success-text);
+  @include icon('M5 12.5l4.5 4.5L19 7.5');
+
   background: var(--color-success-soft);
   color: var(--color-success-text);
 }
 
-.badge--danger {
-  border-color: var(--color-critical-text);
+.badge--critical {
+  @include icon('M7 7l10 10M17 7L7 17');
+
   background: var(--color-critical-soft);
   color: var(--color-critical-text);
 }
 
-.badge--critical {
-  border-color: var(--color-critical);
-  background: var(--color-critical);
-  color: var(--color-on-critical);
+.badge--danger {
+  @include icon('M12 5v9M12 19v.01');
+
+  background: var(--color-critical-soft);
+  color: var(--color-critical-text);
 }
 
 .badge--warning {
-  border-color: var(--color-warning);
-  background: var(--color-warning);
-  color: var(--color-on-warning);
+  @include icon('M12 5v9M12 19v.01');
+
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .badge--info {
-  border-color: var(--color-info-text);
+  @include icon('M5 12h13M13 7l5 5-5 5');
+
   background: var(--color-info-soft);
   color: var(--color-info-text);
 }
 
 .badge--neutral {
-  background: var(--color-surface-alt);
+  @include icon('M6 12h12');
+}
+
+// Labels that name something instead of reporting a status
+.badge--plain::before {
+  display: none;
 }

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { exhaustMap, filter, merge, of } from 'rxjs';
 import { autoRefreshTicks } from '../../shared/state/auto-refresh-ticks';
+import { BrandComponent } from '../../shared/brand/brand.component';
 import { KompilaFooterComponent } from '../../shared/ui/kompila-footer.component';
 import { AdminSystemApi } from '../api/admin-system.api';
 import { isAdminSystemInfo } from '../api/models/system.model';
@@ -33,7 +35,14 @@ const MOBILE_QUERY = '(max-width: 47.99rem)';
 /** Frame of every signed in screen: sidebar, environment of SUNAT, health and sign out. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, KompilaFooterComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    BrandComponent,
+    KompilaFooterComponent,
+  ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   host: {
@@ -59,7 +68,8 @@ export class ShellComponent implements OnInit {
     NAVIGATION_ITEMS.filter((item) => !item.betaOnly || this.system()?.environment === 'BETA'),
   );
   protected readonly system = this.auth.system;
-  protected readonly apiLabel = computed(() => this.auth.apiBaseUrl() || 'mismo origen');
+  // Empty when the portal reaches the API through its own server, which is the normal case
+  protected readonly apiLabel = this.auth.apiBaseUrl;
   // Without a confirmed environment nobody can tell whether the documents are real
   protected readonly environmentUnknown = signal(false);
   protected readonly collapsed = signal(false);

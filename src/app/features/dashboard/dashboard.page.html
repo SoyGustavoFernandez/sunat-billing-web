@@ -1,5 +1,5 @@
 <header class="page-header">
-  <h1 class="page-header__title">Dashboard</h1>
+  <h1 class="page-header__title">Inicio</h1>
   <div class="cluster">
     @if (data(); as current) {
       <span class="text-muted">
@@ -121,44 +121,11 @@
 
     <section aria-labelledby="recent-title">
       <h2 id="recent-title">Últimos comprobantes</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="recent-title">
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">Registrado (Lima)</th>
-              <th scope="col">Emisión</th>
-              <th scope="col">Tipo</th>
-              <th scope="col">Número</th>
-              <th scope="col">Empresa</th>
-              <th scope="col">Cliente</th>
-              <th scope="col">Estado</th>
-              <th scope="col" class="num">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of current.recent.items; track item.id) {
-              <tr>
-                <td class="nowrap">{{ item.createdAt | limaDateTime }}</td>
-                <td>{{ item.issueDate | calendarDate }}</td>
-                <td class="nowrap">{{ typeLabels[item.documentType] }}</td>
-                <td class="nowrap">
-                  <a [routerLink]="['/documents', item.id]">{{ item.fullNumber }}</a>
-                </td>
-                <td>{{ item.tenantLegalName }}</td>
-                <td>{{ item.customerName }}</td>
-                <td>
-                  <app-document-status [status]="item.status" [observed]="item.observed" />
-                </td>
-                <td class="num">{{ item.currency }} {{ item.totalAmount | amount }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="8" class="table__empty">Todavía no hay comprobantes.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      @if (current.recent.items.length === 0) {
+        <p class="card text-muted">Todavía no hay comprobantes.</p>
+      } @else {
+        <app-document-table [items]="current.recent.items" labelledBy="recent-title" />
+      }
     </section>
   </div>
 }

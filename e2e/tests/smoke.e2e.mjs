@@ -6,7 +6,7 @@ test.describe('Humo', () => {
     await signIn(page);
 
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.locator('.topbar__session .badge', { hasText: 'SUNAT BETA' })).toBeVisible();
+    await expect(page.locator('.session__status .badge', { hasText: 'SUNAT BETA' })).toBeVisible();
     const tenants = page.locator('.kpi', { hasText: 'Empresas activas' }).locator('.kpi__value');
     expect(Number(await tenants.innerText())).toBeGreaterThan(0);
 
@@ -15,6 +15,6 @@ test.describe('Humo', () => {
       .getByRole('link', { name: 'Comprobantes' })
       .click();
     await expect(page.locator('.table-wrap tbody tr').first()).toBeVisible();
-    await expect(page.locator('.topbar__health .badge')).toHaveText('Operativa');
+    await expect(page.locator('.session__health .badge')).toHaveText('Operativa');
   });
 });

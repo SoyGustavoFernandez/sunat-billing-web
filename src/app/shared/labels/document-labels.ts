@@ -45,7 +45,7 @@ export const DOCUMENT_STATUS_BADGES: Readonly<Record<DocumentStatus, string>> = 
   Sending: 'badge--info',
   Accepted: 'badge--success',
   Rejected: 'badge--critical',
-  Error: 'badge--critical',
+  Error: 'badge--danger',
   NeedsReview: 'badge--warning',
   Voiding: 'badge--info',
   Voided: 'badge--neutral',

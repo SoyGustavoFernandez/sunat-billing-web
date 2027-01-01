@@ -1,7 +1,7 @@
 .card {
-  padding: var(--space-4);
+  padding: 1.25rem;
   border: var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -20,11 +20,11 @@
   color: var(--color-text-muted);
 }
 
-// Messages inside the page, --critical is reserved for what needs action now
+// Messages inside the page
 .alert {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--color-border-strong);
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
@@ -32,13 +32,9 @@
 
 .alert--critical,
 .alert--error {
-  // The accent ring cannot be seen on solid red, everything focused here takes the dark one
-  --focus-ring: 3px solid var(--color-focus-on-critical);
-
-  border-color: var(--color-critical);
-  background: var(--color-critical);
-  color: var(--color-on-critical);
-  font-weight: 600;
+  border-color: var(--color-critical-border);
+  background: var(--color-critical-soft);
+  color: var(--color-critical-text);
 
   a {
     color: inherit;
@@ -46,13 +42,13 @@
 }
 
 .alert--warning {
-  border-color: var(--color-warning);
+  border-color: var(--color-warning-border);
   background: var(--color-warning-soft);
   color: var(--color-warning-text);
 }
 
 .alert--success {
-  border-color: var(--color-success);
+  border-color: var(--color-success-text);
   background: var(--color-success-soft);
   color: var(--color-success-text);
 }

@@ -18,28 +18,26 @@ const TEXT_PAIRS = [
   ['text-muted', 'surface-alt'],
   ['on-accent', 'accent-strong'],
   ['on-accent', 'accent-hover'],
+  ['on-accent-muted', 'accent-strong'],
   ['accent-text', 'surface'],
   ['accent-text', 'bg'],
   ['accent-text', 'accent-soft'],
-  ['on-success', 'success-strong'],
   ['success-text', 'success-soft'],
   ['success-text', 'surface'],
-  ['on-critical', 'critical'],
   ['critical-text', 'surface'],
   ['critical-text', 'bg'],
   ['critical-text', 'critical-soft'],
-  ['on-warning', 'warning'],
   ['warning-text', 'warning-soft'],
   ['warning-text', 'surface'],
+  ['text', 'warning-soft'],
+  ['text', 'critical-soft'],
   ['info-text', 'info-soft'],
 ];
 const MARK_PAIRS = [
   ['accent', 'surface'],
   ['accent', 'bg'],
-  ['success', 'surface'],
   ['border-strong', 'surface'],
   ['border-strong', 'bg'],
-  ['focus-on-critical', 'critical'],
 ];
 
 function filesUnder(folder) {

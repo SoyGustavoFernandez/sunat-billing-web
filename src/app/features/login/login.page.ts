@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   DestroyRef,
   ElementRef,
   computed,
@@ -13,13 +14,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, interval, take } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { canChooseApi } from '../../core/config/api-base-url';
 import { safeReturnUrl } from '../../core/auth/return-url';
 import { ApiError } from '../../core/errors/api-error';
+import { BrandComponent } from '../../shared/brand/brand.component';
 import { KompilaFooterComponent } from '../../shared/ui/kompila-footer.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, KompilaFooterComponent],
+  imports: [ReactiveFormsModule, BrandComponent, KompilaFooterComponent],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +39,8 @@ export class LoginPage {
     platformKey: ['', Validators.required],
   });
 
+  protected readonly apiEditable = canChooseApi(inject(DOCUMENT).location.hostname);
+  protected readonly keyVisible = signal(false);
   protected readonly busy = signal(false);
   protected readonly submitted = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -47,6 +52,10 @@ export class LoginPage {
 
   protected get platformKeyMissing(): boolean {
     return this.submitted() && this.form.controls.platformKey.value.trim() === '';
+  }
+
+  protected toggleKey(): void {
+    this.keyVisible.update((value) => !value);
   }
 
   protected submit(): void {
@@ -62,6 +71,7 @@ export class LoginPage {
       return;
     }
 
+    this.keyVisible.set(false);
     this.busy.set(true);
     this.errorMessage.set(null);
     this.auth

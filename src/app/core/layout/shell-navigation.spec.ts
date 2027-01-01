@@ -65,21 +65,21 @@ describe('ShellComponent navigation', () => {
     it('menu_BetaEnvironment_ListsTheSandbox', async () => {
       await open({ environment: 'BETA', sandboxEnabled: true });
 
-      expect(links()).toContain('Emisor Sandbox');
+      expect(links()).toContain('Emisor de pruebas');
       expect(links()).toHaveLength(7);
     });
 
     it('menu_ProdEnvironment_HidesTheSandbox', async () => {
       await open({ environment: 'PROD', sandboxEnabled: false });
 
-      expect(links()).not.toContain('Emisor Sandbox');
+      expect(links()).not.toContain('Emisor de pruebas');
       expect(links()).toHaveLength(6);
     });
 
     it('menu_EnvironmentUnknown_HidesTheSandbox', async () => {
       await open();
 
-      expect(links()).not.toContain('Emisor Sandbox');
+      expect(links()).not.toContain('Emisor de pruebas');
     });
   });
 

@@ -1,36 +1,35 @@
 <a class="skip-link" href="#content" (click)="focusContent($event, content)">Saltar al contenido</a>
 
+<ng-template #environmentBadge>
+  @if (system(); as info) {
+    <span
+      class="badge badge--plain"
+      [class.badge--warning]="info.environment === 'BETA'"
+      [class.badge--critical]="info.environment === 'PROD'"
+      ><span class="environment__prefix">SUNAT </span>{{ info.environment }}</span
+    >
+  } @else if (environmentUnknown()) {
+    <span class="badge badge--plain badge--critical">Entorno desconocido</span>
+  }
+</ng-template>
+
+<!-- Only on narrow screens, where the sidebar is a drawer -->
 <header class="topbar" [attr.inert]="menuOpen() ? '' : null">
   <button
     #menuButton
     type="button"
-    class="btn btn--sm topbar__menu"
+    class="btn btn--icon btn--quiet"
+    aria-label="Abrir menú"
     aria-controls="sidebar"
     [attr.aria-expanded]="menuOpen()"
     (click)="openMenu()"
   >
-    Menú
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
   </button>
-  <span class="topbar__brand">Facturación SUNAT</span>
-  <div class="topbar__session">
-    @if (system(); as info) {
-      <span
-        class="badge"
-        [class.badge--warning]="info.environment === 'BETA'"
-        [class.badge--critical]="info.environment === 'PROD'"
-      >
-        SUNAT {{ info.environment }}
-      </span>
-    } @else if (environmentUnknown()) {
-      <span class="badge badge--critical">Entorno desconocido</span>
-    }
-    <a class="topbar__health" routerLink="/service-health">
-      API:
-      <span class="badge" [class]="healthBadge()" role="status">{{ healthLabel() }}</span>
-    </a>
-    <span class="topbar__api" title="API conectada">{{ apiLabel() }}</span>
-    <button type="button" class="btn btn--sm" (click)="signOut()">Cerrar sesión</button>
-  </div>
+  <app-brand class="topbar__brand" />
+  <ng-container [ngTemplateOutlet]="environmentBadge" />
 </header>
 
 <div class="frame">
@@ -44,19 +43,20 @@
   }
 
   <div #sidebar id="sidebar" class="sidebar" [class.sidebar--open]="menuOpen()">
-    <button type="button" class="btn btn--sm sidebar__close" (click)="closeMenu()">
-      Cerrar menú
-    </button>
-    <button
-      type="button"
-      class="btn btn--sm sidebar__collapse"
-      [attr.aria-expanded]="!collapsed()"
-      [attr.aria-label]="collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
-      (click)="toggleCollapsed()"
-    >
-      {{ collapsed() ? '»' : '« Contraer' }}
-    </button>
-    <nav aria-label="Principal">
+    <div class="sidebar__head">
+      <app-brand class="sidebar__brand" [markOnly]="collapsed()" />
+      <button
+        type="button"
+        class="btn btn--icon btn--quiet sidebar__close"
+        aria-label="Cerrar menú"
+        (click)="closeMenu()"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <nav class="sidebar__nav" aria-label="Principal">
       @for (item of items(); track item.path) {
         <a
           class="sidebar__link"
@@ -65,19 +65,54 @@
           ariaCurrentWhenActive="page"
           [title]="item.label"
         >
-          <svg class="sidebar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path [attr.d]="item.icon" />
           </svg>
           <span class="sidebar__label">{{ item.label }}</span>
         </a>
       }
     </nav>
+
+    <div class="session">
+      <div class="session__status">
+        <ng-container [ngTemplateOutlet]="environmentBadge" />
+        <a class="session__health" routerLink="/service-health">
+          <span class="sidebar__label">API</span>
+          <span class="badge" [class]="healthBadge()" role="status">{{ healthLabel() }}</span>
+        </a>
+      </div>
+      @if (apiLabel(); as api) {
+        <span class="session__api sidebar__label" title="API conectada">{{ api }}</span>
+      }
+      <button
+        type="button"
+        class="sidebar__link sidebar__collapse"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+        (click)="toggleCollapsed()"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            [attr.d]="
+              collapsed() ? 'M4 4v16M9 12h11M15 7l5 5-5 5' : 'M20 4v16M15 12H4M9 7l-5 5 5 5'
+            "
+          />
+        </svg>
+        <span class="sidebar__label">Contraer menú</span>
+      </button>
+      <button type="button" class="sidebar__link" title="Cerrar sesión" (click)="signOut()">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M14 4H5v16h9M10 12h10M17 8l4 4-4 4" />
+        </svg>
+        <span class="sidebar__label">Cerrar sesión</span>
+      </button>
+    </div>
   </div>
 
   <div class="frame__main" [attr.inert]="menuOpen() ? '' : null">
     @if (environmentUnknown() && system() === null) {
       <p class="alert alert--warning environment-warning" role="alert">
-        No pude confirmar el entorno de SUNAT de esta API. Revisa la URL base y la API antes de
+        No pude confirmar el entorno de SUNAT de esta API. Revisa la conexión con la API antes de
         operar.
       </p>
     }

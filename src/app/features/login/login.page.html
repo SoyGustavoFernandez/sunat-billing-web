@@ -1,70 +1,108 @@
-<main class="login">
-  <div class="card login__card">
-    <h1 class="login__title">Facturación electrónica SUNAT</h1>
-    <p class="text-muted">Portal de administración y monitoreo.</p>
-
-    @if (sessionExpired && !errorMessage()) {
-      <p class="alert alert--warning" role="status">
-        Cerré tu sesión porque la API rechazó la clave. Ingrésala de nuevo.
+<div class="login">
+  <div class="login__art">
+    <picture class="login__drawing">
+      <source media="(width < 64rem)" srcset="/brand/login-art-compact.svg" />
+      <img src="/brand/login-art.svg" alt="" />
+    </picture>
+    <app-brand class="login__brand" />
+    <div class="login__claim">
+      <p class="login__headline">Comprobantes electrónicos bajo control</p>
+      <p class="login__detail">
+        Emite, firma y envía a SUNAT, y sigue la respuesta de cada comprobante.
       </p>
-    }
+    </div>
+  </div>
 
-    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="field">
-        <label class="field__label" for="platformKey">Clave de plataforma</label>
-        <input
-          #keyInput
-          class="input"
-          id="platformKey"
-          type="password"
-          formControlName="platformKey"
-          required
-          autocomplete="off"
-          spellcheck="false"
-          aria-describedby="platformKeyHint platformKeyError"
-          [attr.aria-invalid]="platformKeyMissing"
-        />
-        <span class="field__hint" id="platformKeyHint">
-          Se guarda solo en esta pestaña y se borra al cerrar la sesión.
-        </span>
-        <span class="field__error" id="platformKeyError" role="alert">
-          @if (platformKeyMissing) {
-            Ingresa la clave de plataforma.
-          }
-        </span>
-      </div>
+  <div class="login__side">
+    <main class="login__main">
+      <h1 class="login__title">Ingresar al portal</h1>
+      <p class="text-muted">Administra las empresas y sus comprobantes</p>
 
-      <div class="field">
-        <label class="field__label" for="apiBaseUrl">URL base de la API (opcional)</label>
-        <input
-          class="input"
-          id="apiBaseUrl"
-          type="url"
-          formControlName="apiBaseUrl"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="http://localhost:5080"
-          aria-describedby="apiBaseUrlHint"
-        />
-        <span class="field__hint" id="apiBaseUrlHint">
-          Déjala vacía para usar la API a través de este mismo servidor.
-        </span>
-      </div>
-
-      @if (waitSeconds() > 0) {
-        <!-- The alert never changes, the ticking number stays outside so it is not read every second -->
-        <p class="alert alert--critical" role="alert">
-          Demasiados intentos. Espera {{ waitTotal() }} s antes de volver a probar.
+      @if (sessionExpired && !errorMessage()) {
+        <p class="alert alert--warning" role="status">
+          Cerré tu sesión porque la API rechazó la clave. Ingrésala de nuevo.
         </p>
-        <p class="login__countdown text-muted">Tiempo restante: {{ waitSeconds() }} s.</p>
-      } @else if (errorMessage()) {
-        <p class="alert alert--critical" role="alert">{{ errorMessage() }}</p>
       }
 
-      <button type="submit" class="btn btn--primary" [disabled]="blocked()">
-        {{ busy() ? 'Comprobando…' : 'Ingresar' }}
-      </button>
-    </form>
+      <form class="login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label class="field__label" for="platformKey">Clave de plataforma</label>
+          <div class="login__key">
+            <input
+              #keyInput
+              class="input"
+              id="platformKey"
+              [type]="keyVisible() ? 'text' : 'password'"
+              formControlName="platformKey"
+              required
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="platformKeyHint platformKeyError"
+              [attr.aria-invalid]="platformKeyMissing"
+            />
+            <button
+              type="button"
+              class="btn btn--icon btn--quiet login__reveal"
+              aria-label="Mostrar la clave"
+              [attr.aria-pressed]="keyVisible()"
+              (click)="toggleKey()"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                />
+                @if (keyVisible()) {
+                  <path d="M4 4l16 16" />
+                }
+              </svg>
+            </button>
+          </div>
+          <span class="field__error" id="platformKeyError" role="alert">
+            @if (platformKeyMissing) {
+              Ingresa la clave de plataforma.
+            }
+          </span>
+          <span class="field__hint" id="platformKeyHint">
+            Es la clave de administrador de la plataforma, no la clave SOL ni la API Key de una
+            empresa.
+          </span>
+        </div>
+
+        @if (apiEditable) {
+          <div class="field">
+            <label class="field__label" for="apiBaseUrl">URL base de la API (opcional)</label>
+            <input
+              class="input"
+              id="apiBaseUrl"
+              type="url"
+              formControlName="apiBaseUrl"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="http://localhost:5080"
+              aria-describedby="apiBaseUrlHint"
+            />
+            <span class="field__hint" id="apiBaseUrlHint">
+              Solo aparece en desarrollo. Vacía, usa la API de este mismo servidor.
+            </span>
+          </div>
+        }
+
+        @if (waitSeconds() > 0) {
+          <!-- The alert never changes, the ticking number stays outside so it is not read every second -->
+          <p class="alert alert--critical" role="alert">
+            Demasiados intentos. Espera {{ waitTotal() }} s antes de volver a probar.
+          </p>
+          <p class="login__countdown text-muted">Tiempo restante: {{ waitSeconds() }} s.</p>
+        } @else if (errorMessage()) {
+          <p class="alert alert--critical" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button type="submit" class="btn btn--primary login__submit" [disabled]="blocked()">
+          {{ busy() ? 'Comprobando…' : 'Ingresar' }}
+        </button>
+      </form>
+    </main>
+    <app-kompila-footer />
   </div>
-</main>
-<app-kompila-footer />
+</div>
