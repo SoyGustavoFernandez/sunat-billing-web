@@ -1,2 +1,2 @@
-// Provisional name of the product: change it here and in the title of src/index.html
-export const APP_NAME = 'Facturación SUNAT';
+// Name of the product: the title of src/index.html also carries it
+export const APP_NAME = 'MATEO';

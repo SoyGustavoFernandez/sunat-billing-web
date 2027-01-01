@@ -5,8 +5,8 @@
 }
 
 .login__art {
-  --brand-paper: var(--color-on-accent);
-  --brand-lines: var(--color-accent);
+  --brand-ink: var(--color-on-accent);
+  --brand-check: var(--color-accent-strong);
 
   position: relative;
   display: flex;
@@ -34,7 +34,7 @@
 .login__brand {
   position: relative;
   align-self: flex-start;
-  font-size: 1.3125rem;
+  font-size: 1.625rem;
 }
 
 .login__claim {

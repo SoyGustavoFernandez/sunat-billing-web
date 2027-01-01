@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
-  <path d="M5 2h18v24l-3-2.4-3 2.4-3-2.4-3 2.4-3-2.4L5 26z" fill="#4A3FB0" />
-  <path d="M9.5 8.5h9M9.5 13h9M9.5 17.5h5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<style>.f{fill:#4A3FB0}.s{stroke:#4A3FB0}.c{fill:#fff}.k{stroke:#fff}@media (prefers-color-scheme:dark){.f{fill:#fff}.s{stroke:#fff}.c{fill:#382F84}.k{stroke:#382F84}}</style>
+<g fill="none" class="s" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M47 24h112l42 42v104q0 13-13 13H47q-13 0-13-13V37q0-13 13-13Z"/><path d="M159 25v41h41"/><path d="M67 116h75M67 138h54M67 160h42"/></g>
+<path d="M68 57h11q2 0 2 2v11q0 2-2 2H68q-2 0-2-2V59q0-2 2-2ZM90 57h11q2 0 2 2v11q0 2-2 2H90q-2 0-2-2V59q0-2 2-2ZM68 79h11q2 0 2 2v11q0 2-2 2H68q-2 0-2-2V81q0-2 2-2ZM90 79h11q2 0 2 2v11q0 2-2 2H90q-2 0-2-2V81q0-2 2-2ZM110 57h8v8h-8zM110 86h8v8h-8z" class="f"/>
+<circle cx="183" cy="184" r="47" class="f"/>
+<path d="m160 184 16 16 32-35" fill="none" class="k" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

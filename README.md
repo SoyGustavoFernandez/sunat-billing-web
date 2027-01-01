@@ -1,6 +1,6 @@
 # sunat-billing-web
 
-Portal web de administración y monitoreo de la API de facturación electrónica SUNAT (`sunat-billing-api`). Es una aplicación Angular independiente: solo habla con la API por HTTP.
+MATEO: portal web de administración y monitoreo de la API de facturación electrónica SUNAT (`sunat-billing-api`). Es una aplicación Angular independiente: solo habla con la API por HTTP.
 
 ## Estado
 
