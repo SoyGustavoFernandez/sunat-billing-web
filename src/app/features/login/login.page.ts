@@ -15,10 +15,11 @@ import { finalize, interval, take } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { safeReturnUrl } from '../../core/auth/return-url';
 import { ApiError } from '../../core/errors/api-error';
+import { KompilaFooterComponent } from '../../shared/ui/kompila-footer.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, KompilaFooterComponent],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

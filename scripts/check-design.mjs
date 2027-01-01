@@ -21,6 +21,9 @@ const TEXT_PAIRS = [
   ['accent-text', 'surface'],
   ['accent-text', 'bg'],
   ['accent-text', 'accent-soft'],
+  ['on-success', 'success-strong'],
+  ['success-text', 'success-soft'],
+  ['success-text', 'surface'],
   ['on-critical', 'critical'],
   ['critical-text', 'surface'],
   ['critical-text', 'bg'],
@@ -33,6 +36,7 @@ const TEXT_PAIRS = [
 const MARK_PAIRS = [
   ['accent', 'surface'],
   ['accent', 'bg'],
+  ['success', 'surface'],
   ['border-strong', 'surface'],
   ['border-strong', 'bg'],
   ['focus-on-critical', 'critical'],

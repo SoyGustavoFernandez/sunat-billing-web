@@ -32,7 +32,7 @@
 
 .alert--critical,
 .alert--error {
-  // The green ring cannot be seen on solid red, everything focused here takes the dark one
+  // The accent ring cannot be seen on solid red, everything focused here takes the dark one
   --focus-ring: 3px solid var(--color-focus-on-critical);
 
   border-color: var(--color-critical);
@@ -52,9 +52,9 @@
 }
 
 .alert--success {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .alert--info {

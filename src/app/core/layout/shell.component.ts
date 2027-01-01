@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { exhaustMap, filter, merge, of } from 'rxjs';
 import { autoRefreshTicks } from '../../shared/state/auto-refresh-ticks';
+import { KompilaFooterComponent } from '../../shared/ui/kompila-footer.component';
 import { AdminSystemApi } from '../api/admin-system.api';
 import { isAdminSystemInfo } from '../api/models/system.model';
 import { AuthService } from '../auth/auth.service';
@@ -32,7 +33,7 @@ const MOBILE_QUERY = '(max-width: 47.99rem)';
 /** Frame of every signed in screen: sidebar, environment of SUNAT, health and sign out. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, KompilaFooterComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   host: {

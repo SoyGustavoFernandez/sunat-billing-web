@@ -19,8 +19,8 @@
 }
 
 .kpi--ok {
-  background: var(--color-accent-strong);
-  color: var(--color-on-accent);
+  background: var(--color-success-strong);
+  color: var(--color-on-success);
 }
 
 .kpi--warning {
@@ -38,6 +38,7 @@
 }
 
 .kpi__value {
+  font-family: var(--font-display);
   font-size: 1.75rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;

@@ -207,7 +207,7 @@ El contrato que consumen los clientes está en `docs/04-api-admin.md` del reposi
 
 ## Diseño
 
-Colores sólidos, sin degradados, con tokens en `src/styles/_tokens.scss`. Clases base disponibles:
+Colores sólidos, sin degradados, con tokens en `src/styles/_tokens.scss`. Letra Inter en los textos y Space Grotesk en los títulos, servidas por el portal (`public/fonts`), y pie de página de Kompila (`app-kompila-footer`), como en los demás productos. Clases base disponibles:
 
 | Uso               | Clases                                                                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -220,7 +220,8 @@ Colores sólidos, sin degradados, con tokens en `src/styles/_tokens.scss`. Clase
 
 Contraste (WCAG AA):
 
-- El verde de acento `#228B22` marca bordes, foco e indicadores. Con texto blanco solo llega a 4,39:1, así que los fondos con texto usan `--color-accent-strong` (`#1B701B`).
+- El índigo de acento `#4A3FB0` es el color del producto: marca, botones, enlaces y foco. Admite texto blanco (8:1).
+- El verde de éxito (`--color-success-*`) es solo para estados, como “Aceptado”. No uses el acento para indicar un estado.
 - El rojo crítico `#FF0000` lleva texto negro (5,25:1); el blanco se queda en 4:1. Para texto rojo sobre fondos claros usa `--color-critical-text`.
 - El ámbar lleva texto oscuro.
 

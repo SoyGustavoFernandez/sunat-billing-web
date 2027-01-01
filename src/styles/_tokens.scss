@@ -1,21 +1,28 @@
 // Solid colours only, every text and background pair is verified by scripts/check-design.mjs
 :root {
   // Neutral surfaces and text
-  --color-bg: #f4f5f4;
+  --color-bg: #f9f8fc;
   --color-surface: #ffffff;
-  --color-surface-alt: #e9ece9;
-  --color-border: #c8cdc8;
-  --color-border-strong: #6a736a;
-  --color-text: #111511;
-  --color-text-muted: #49514a;
+  --color-surface-alt: #efeef8;
+  --color-border: #d7d5ee;
+  --color-border-strong: #5e6595;
+  --color-text: #131a35;
+  --color-text-muted: #465172;
 
-  // Accent: --color-accent is for borders, focus and marks, white text needs --color-accent-strong
-  --color-accent: #228b22;
-  --color-accent-strong: #1b701b;
-  --color-accent-hover: #145614;
+  // Accent: identity of the product, never a status
+  --color-accent: #4a3fb0;
+  --color-accent-strong: #4a3fb0;
+  --color-accent-hover: #382f84;
   --color-on-accent: #ffffff;
-  --color-accent-soft: #e4f2e4;
-  --color-accent-text: #145614;
+  --color-accent-soft: #efeef8;
+  --color-accent-text: #382f84;
+
+  // Success: kept apart from the accent so a status never reads as a brand colour
+  --color-success: #08816d;
+  --color-success-strong: #06705e;
+  --color-on-success: #ffffff;
+  --color-success-soft: #e3f6f1;
+  --color-success-text: #06705e;
 
   // Critical: solid red takes black text, red text on light backgrounds uses --color-critical-text
   --color-critical: #ff0000;
@@ -33,7 +40,8 @@
   --color-info-text: #0b4a8f;
   --color-info-soft: #e3eefb;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
   --font-size-sm: 0.8125rem;
   --font-size: 0.875rem;
@@ -47,7 +55,7 @@
   --space-5: 1.5rem;
   --space-6: 2.5rem;
 
-  --radius: 4px;
+  --radius: 8px;
   --border: 1px solid var(--color-border);
   --focus-ring: 3px solid var(--color-accent);
 }
