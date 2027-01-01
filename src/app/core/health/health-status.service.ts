@@ -18,7 +18,7 @@ export const SERVICE_STATE_BADGES: Readonly<Record<ServiceState, string>> = {
   unreachable: 'badge--critical',
 };
 
-/** Last known answer of /health, shared by the frame and the health screen. */
+/** Last known answer of /health/live, which never queries the database so it can pause while idle. */
 @Injectable({ providedIn: 'root' })
 export class HealthStatus {
   private readonly api = inject(HealthApi);
@@ -27,7 +27,7 @@ export class HealthStatus {
   readonly state = this.current.asReadonly();
 
   check(): Observable<ServiceState> {
-    return this.api.ready().pipe(
+    return this.api.live().pipe(
       map((report): ServiceState => (report.status === 'Healthy' ? 'healthy' : 'unhealthy')),
       catchError(() => of<ServiceState>('unreachable')),
       tap((state) => {

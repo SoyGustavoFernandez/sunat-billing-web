@@ -16,7 +16,7 @@ describe('HealthStatus', () => {
 
   async function check(respond: (request: ReturnType<HttpTestingController['expectOne']>) => void) {
     status.check().subscribe((state) => answers.push(state));
-    respond(http.expectOne('/health'));
+    respond(http.expectOne('/health/live'));
     await new Promise((resolve) => setTimeout(resolve));
   }
 

@@ -37,8 +37,8 @@ export class HealthPage implements OnInit {
 
   protected readonly labels = SERVICE_STATE_LABELS;
   protected readonly badges = SERVICE_STATE_BADGES;
-  protected readonly ready = this.status.state;
-  protected readonly live = signal<ServiceState>('checking');
+  protected readonly live = this.status.state;
+  protected readonly ready = signal<ServiceState>('checking');
   protected readonly system = new RemoteData<AdminSystemInfo>();
   protected readonly checkedAt = signal<string | null>(null);
   protected readonly apiLabel = computed(() => this.auth.apiBaseUrl() || 'mismo origen');
@@ -54,18 +54,17 @@ export class HealthPage implements OnInit {
   }
 
   protected refresh(): void {
-    this.status.check().subscribe(() => {
-      this.checkedAt.set(new Date().toISOString());
-    });
-    this.live.set('checking');
+    this.status.check().subscribe();
+    this.ready.set('checking');
     this.healthApi
-      .live()
+      .ready()
       .pipe(
         map((report): ServiceState => (report.status === 'Healthy' ? 'healthy' : 'unhealthy')),
         catchError(() => of<ServiceState>('unreachable')),
       )
       .subscribe((state) => {
-        this.live.set(state);
+        this.ready.set(state);
+        this.checkedAt.set(new Date().toISOString());
       });
     this.system.load(this.systemApi.getSystem());
   }
