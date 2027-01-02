@@ -43,7 +43,7 @@
 
 .sidebar__brand,
 .topbar__brand {
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
 
 .sidebar__nav {
@@ -179,8 +179,11 @@
     }
   }
 
+  // The name takes two lines when the environment badge needs the room
   .topbar__brand {
+    min-width: 0;
     margin-right: auto;
+    white-space: normal;
   }
 
   .environment-warning {
@@ -225,5 +228,11 @@
     border: 0;
     background: var(--color-text);
     opacity: 0.55;
+  }
+}
+
+@media (width < 22.5rem) {
+  .topbar__brand {
+    font-size: 0.8125rem;
   }
 }
